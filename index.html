@@ -342,7 +342,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204103951';
+var APP_BUILD='20261204104609';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -884,6 +884,8 @@ function buildCards(){
         var owt=wt.people.reduce(function(a,p){return a+(p.balance>0.005?p.balance:0)+((p.opener_owed||0)>0.005?p.opener_owed:0)},0);
         DR.push(DRW('Tips by bartender',(owt?money(owt)+' still owed':'Everyone paid')+(wt.week?', '+esc(SPL(wt.week)[0]):''),'<div class="frl">'+tr+'</div>'+(ow?'<div class="fel">Still owed</div><div class="frl">'+ow+'</div>':'<p class="fesub">Everyone is paid up.</p>')+more('Each bartender, and how it\'s counted',each)));
       }
+      var MB=(function(){var ms=((y&&y.monthly)||[]).filter(function(m){return !m.partial}).slice(-12);if(ms.length<3)return '';var mx=Math.max.apply(null,ms.map(function(m){return m.net}));
+        return '<div class="mbars">'+ms.map(function(m){var d=new Date(m.month+'-15T12:00:00'),yo=m.yoy_pct;return '<div class="mb"><span class="mv">$'+Math.round(m.net/1000)+'k</span><i style="height:calc((100% - 46px) * '+Math.max(.05,m.net/mx).toFixed(3)+')"></i><span class="ml">'+d.toLocaleDateString('en-US',{month:'short'})+'</span>'+(yo!=null?'<span class="my '+(yo>=0?'up':'dn')+'">'+(yo>=0?'+':'−')+Math.abs(Math.round(yo))+'%</span>':'<span class="my"></span>')+'</div>'}).join('')+'</div><p class="stats" style="margin-top:4px">Net sales each month; the % is the change from the same month last year.</p>'})();
       // Trend
       if(y.trend||y.forecast){
         var tr2=y.trend||{},fo=y.forecast||{},k=function(n){return '$'+(Math.round((+n||0)/100)/10).toLocaleString('en-US')+'k'},sg=function(p){return p==null?'':'<b class="'+(p>=0?'pos':'neg')+'">'+(p>=0?'+':'−')+Math.abs(p)+'%</b>'};
@@ -892,7 +894,7 @@ function buildCards(){
           (tr2.last28!=null?'<div><span>Last 4 weeks</span><b>'+k(tr2.last28)+'</b>'+sg(tr2.pct28)+'<small>vs the 4 before'+(tr2.yoy28_pct!=null?'; '+(tr2.yoy28_pct>=0?'+':'−')+Math.abs(tr2.yoy28_pct)+'% vs last year':'')+'</small></div>':'')+
           (fo.next7?'<div><span>Next 7 days</span><b>~'+k(fo.next7.total)+'</b><small>likely '+k(fo.next7.low)+' to '+k(fo.next7.high)+'</small></div>':'')+
           (fo.next30?'<div><span>Next 30 days</span><b>~'+k(fo.next30.total)+'</b><small>likely '+k(fo.next30.low)+' to '+k(fo.next30.high)+'</small></div>':'')+
-          '</div>'+more('What\'s behind it',(y.analysis?'<p>'+SL(y.analysis)+'</p>':'')+(fo.basis?'<p class="stats">'+SL(fo.basis)+'</p>':'')));
+          '</div>'+(MB?'<div class="fel" style="margin-top:16px">Month by month</div>'+MB:'')+more('What\'s behind it',(y.analysis?'<p>'+SL(y.analysis)+'</p>':'')+(fo.basis?'<p class="stats">'+SL(fo.basis)+'</p>':'')));
       }
       // Expenses and bills (info only; paying bills isn't Denise's job)
       var ex=y.expenses,bl=y.bills,eb='';
@@ -912,10 +914,8 @@ function buildCards(){
     }
     var NOBILL=/\b(bills?|invoices?|supplier|past[- ]due|overdue|expenses?|fixed costs?|melio|late fee|owe[ds]? (?:to )?(?:farm wine|skurnik|vendors?))\b/i;
     if(y&&y.connections)y.connections=y.connections.filter(function(c){return !NOBILL.test((c.title||'')+' '+(c.detail||''))});
-    var CN=function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+SL(c.detail,'plain')+'</span></details>'},cnD=((y&&y.connections)||[]).filter(function(c){return c.kind!=='month'}),cnM=((y&&y.connections)||[]).filter(function(c){return c.kind==='month'});
-    var MB=(function(){var ms=((y&&y.monthly)||[]).filter(function(m){return !m.partial}).slice(-12);if(ms.length<3)return '';var mx=Math.max.apply(null,ms.map(function(m){return m.net}));
-      return '<div class="mbars">'+ms.map(function(m){var d=new Date(m.month+'-15T12:00:00'),yo=m.yoy_pct;return '<div class="mb"><span class="mv">$'+Math.round(m.net/1000)+'k</span><i style="height:calc((100% - 46px) * '+Math.max(.05,m.net/mx).toFixed(3)+')"></i><span class="ml">'+d.toLocaleDateString('en-US',{month:'short'})+'</span>'+(yo!=null?'<span class="my '+(yo>=0?'up':'dn')+'">'+(yo>=0?'+':'−')+Math.abs(Math.round(yo))+'%</span>':'<span class="my"></span>')+'</div>'}).join('')+'</div><p class="stats" style="margin-top:4px">Net sales each month; the % is the change from the same month last year.</p>'})();
-    if(cnD.length||cnM.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+cnD.map(CN).join('')+((cnM.length||MB)?'<div class="fel" style="margin-top:18px">Month after month</div>'+MB+cnM.map(CN).join(''):'')+(y.connections_basis?more('Where these come from','<p class="stats">'+SL(y.connections_basis)+'</p>'):'')+'</div>';
+    var CN=function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+SL(c.detail,'plain')+'</span></details>'},cnD=((y&&y.connections)||[]).filter(function(c){return c.kind!=='month'&&c.kind!=='season'}),cnM=((y&&y.connections)||[]).filter(function(c){return c.kind==='month'}),cnS=((y&&y.connections)||[]).filter(function(c){return c.kind==='season'});
+    if(cnD.length||cnM.length||cnS.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+(cnD.length?'<div class="fel" style="margin-top:6px">Yesterday</div>'+cnD.map(CN).join(''):'')+(cnM.length?'<div class="fel" style="margin-top:18px">Month after month</div>'+cnM.map(CN).join(''):'')+(cnS.length?'<div class="fel" style="margin-top:18px">Seasonal patterns</div>'+cnS.map(CN).join(''):'')+(y.connections_basis?more('Where these come from','<p class="stats">'+SL(y.connections_basis)+'</p>'):'')+'</div>';
     if(!IDEAS.length&&u&&u.insight)IDEAS=[u.insight];
     IDEAS=IDEAS.filter(function(x){return !NOBILL.test(typeof x==='string'?x:((x||{}).text||''))});
     if(u&&u.net!=null){

@@ -116,6 +116,33 @@ def main(path, yday):
             mv = sorted(((share[z2].get(g, 0) - share[p].get(g, 0), g) for g in ('Wine by the glass', 'Bottles at the bar', 'To-go bottles', 'Beer and cider', 'Food', 'Non-alcoholic')), key=lambda x: -abs(x[0]))[:3]
             F.append({'title': f'What shifted from {mon_s(p)} to {mon_s(z2)}',
                       'detail': ' '.join(f"{g}: {share[p].get(g,0)}% to {share[z2].get(g,0)}% of sales." for d, g in mv if abs(d) >= 0.5)})
+        # seasonal patterns: which months each drink/category peaks and dips (share of that month's sales)
+        STY = ['Pinot Noir', 'Chilled Red', 'Sparkling Rose', 'Sauv Blanc', 'Riesling', 'Skin Contact', 'Chardonnay', 'Sparkling',
+               'Still Rose', 'Ruche', 'Nebbiolo', 'Cider', '$9 Beer', '$12 Beer', 'Meat & Cheese Plate $28']
+        nice_n = {'Sparkling Rose': 'Sparkling rosé', 'Still Rose': 'Still rosé', 'Ruche': 'Ruchè', 'Sauv Blanc': 'Sauvignon Blanc',
+                  'Meat & Cheese Plate $28': 'The meat & cheese plate', '$9 Beer': '$9 draft', '$12 Beer': '$12 draft'}
+        allit = {}
+        for k in fmk:
+            tot, groups = SM.summarize(keys[k], mix)
+            for g in groups:
+                for i in g['items']:
+                    allit.setdefault(i['name'], {})[k] = i['pct']
+        series = [(g, {k: share[k].get(g, 0) for k in fmk}, 1.15) for g in ('Bottles at the bar', 'To-go bottles', 'Beer and cider', 'Food', 'Non-alcoholic', 'Wine by the glass')]
+        series += [(n, {k: allit.get(n, {}).get(k, 0) for k in fmk}, 1.35) for n in STY if all(allit.get(n, {}).get(k, 0) > 0 for k in fmk)]
+        seas = []
+        for n, sr, need in series:
+            order = sorted(fmk, key=lambda k: -sr[k])
+            top, low = order[:2], order[-2:]
+            ht = sum(sr[k] for k in top) / 2; lt = sum(sr[k] for k in low) / 2
+            if lt <= 0 or ht / lt < need:
+                continue
+            fmt = lambda ks: ' and '.join(mon_s(k) for k in sorted(ks))
+            pl = n in ('To-go bottles', 'Bottles at the bar')
+            seas.append((ht / lt, {'kind': 'season', 'title': f"{nice_n.get(n, n)} peak{'' if pl else 's'} in {fmt(top)}",
+                                   'detail': f"{nice_n.get(n, n)} {'were' if pl else 'was'} {sr[top[0]]}% of sales in {mon_s(top[0])} and {sr[top[1]]}% in {mon_s(top[1])}, "
+                                             f"against {sr[low[-1]]}% in {mon_s(low[-1])} and {sr[low[0]]}% in {mon_s(low[0])}. "
+                                             f"(Share of each month's sales, {mon_s(fmk[0])}–{mon_s(fmk[-1])} {fmk[-1][:4]}.)"}))
+        F += [f for _, f in sorted(seas, key=lambda x: -x[0])[:10]]
     # guests vs average check: where last month's change came from
     if last and last.get('ly_net'):
         ly = by[f"{int(last['month'][:4]) - 1}{last['month'][4:]}"]
