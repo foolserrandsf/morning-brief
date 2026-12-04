@@ -32,11 +32,11 @@ def daily(path):
 
 def main(path, yday):
     D = [d for d in daily(path) if d['date'] <= yday]
-    by = collections.defaultdict(lambda: {'net': 0, 'guests': 0, 'tips': 0, 'days': 0, 'dow': collections.Counter(), 'dow_days': collections.Counter()})
+    by = collections.defaultdict(lambda: {'net': 0, 'guests': 0, 'tips': 0, 'days': 0, 'dow': collections.Counter(), 'dow_days': collections.Counter(), 'dowl': collections.defaultdict(list)})
     for d in D:
         m = by[M(d['date'])]
         m['net'] += d['net']; m['guests'] += d['guests']; m['tips'] += d['tips']; m['days'] += 1
-        m['dow'][d['dow']] += d['net']; m['dow_days'][d['dow']] += 1
+        m['dow'][d['dow']] += d['net']; m['dow_days'][d['dow']] += 1; m['dowl'][d['dow']].append(d['net'])
     cur = M(yday)
     full = sorted(k for k in by if k < cur)
     months = []
@@ -143,6 +143,27 @@ def main(path, yday):
                                              f"against {sr[low[-1]]}% in {mon_s(low[-1])} and {sr[low[0]]}% in {mon_s(low[0])}. "
                                              f"(Share of each month's sales, {mon_s(fmk[0])}–{mon_s(fmk[-1])} {fmk[-1][:4]}.)"}))
         F += [f for _, f in sorted(seas, key=lambda x: -x[0])[:10]]
+    # tip rate by month (real tips only start Oct 2026; earlier months use the estimate column, so only real months)
+    # weeknight vs weekend: share of each full month's sales from Fri+Sat, and which weekday moves most with the seasons
+    yr2 = [r['month'] for r in fm if r['month'][:4] == (last or {}).get('month', '0000')[:4]]
+    if len(yr2) >= 4:
+        ws = {k: round((by[k]['dow']['Fri'] + by[k]['dow']['Sat']) / by[k]['net'] * 100, 1) for k in yr2 if by[k]['net']}
+        hi = max(ws, key=ws.get); lo = min(ws, key=ws.get)
+        F.append({'kind': 'season', 'title': 'When weekends carry the most',
+                  'detail': f"Friday and Saturday were {ws[hi]}% of sales in {mon_s(hi)} and {ws[lo]}% in {mon_s(lo)}."})
+        best = None
+        for dname in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'):
+            import statistics
+            pd = {k: statistics.median(by[k]['dowl'][dname]) for k in yr2 if len(by[k]['dowl'][dname]) >= 3}
+            if len(pd) < 4: continue
+            h, l = max(pd, key=pd.get), min(pd, key=pd.get)
+            r = pd[h] / pd[l] if pd[l] else 0
+            if not best or r > best[0]: best = (r, dname, h, l, pd)
+        if best and best[0] >= 1.4:
+            r, dname, h, l, pd = best
+            full = {'Mon': 'Mondays', 'Tue': 'Tuesdays', 'Wed': 'Wednesdays', 'Thu': 'Thursdays', 'Fri': 'Fridays', 'Sat': 'Saturdays', 'Sun': 'Sundays'}[dname]
+            F.append({'kind': 'season', 'title': f'{full} swing most with the season',
+                      'detail': f"{full} made about ${pd[h]:,.0f} on a typical night in {mon_s(h)} and ${pd[l]:,.0f} in {mon_s(l)}, the biggest seasonal swing of any night (median night, so one holiday rush doesn't skew it)."})
     # guests vs average check: where last month's change came from
     if last and last.get('ly_net'):
         ly = by[f"{int(last['month'][:4]) - 1}{last['month'][4:]}"]
