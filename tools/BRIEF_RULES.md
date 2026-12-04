@@ -132,3 +132,8 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - Calendar and week events come ONLY from her calendar as it is at build time (re-read it each run). A cancelled or deleted event (e.g. Friendsmas, Dec 6) must not appear anywhere: calendar, coming, brain_dump.week.
 
 - Never say a Brain Dump job is finished unless that exact item is checked off (Dec 4: "Buy a dresser" was done, but assembling it was not).
+
+## Double-check every date (Dec 4) — Denise: "avoid mistakes like these"
+- Build calendar, coming, focus and brain_dump.week from a FRESH Google Calendar list_events call and a fresh read of the Staff schedule tab in THIS run. Never carry events, shifts or plans over from an earlier brief.
+- Before publishing, check every dated line against those two reads: anything not there comes out (e.g. a cancelled event, a shift someone else is covering).
+- Never suggest or schedule a task during one of her shifts or on top of a timed event. A task that needs a few hours out of the house (shopping, errands) can't go on a shift day.
