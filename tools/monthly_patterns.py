@@ -3,7 +3,7 @@
 
   python3 tools/monthly_patterns.py DAILY.json YESTERDAY
      DAILY.json = the Sales sheet's Daily tab as returned by get_values (range Daily!A1:G1000)
-Prints JSON: {"months": [...per-month table...], "mix": {...category share by month...}, "findings": [{title, detail}]}.
+Prints JSON: {"ytd": {net, ly_net, pct, through} (→ fe_yesterday.ytd), "months": [...per-month table...], "mix": {...category share by month...}, "findings": [{title, detail}]}.
 Findings are computed facts only; put 2–3 of them in fe_yesterday.connections with "kind": "month".
 Only full months are compared (the current month is shown as month-to-date vs the same days last year).
 """
@@ -170,7 +170,13 @@ def main(path, yday):
         gp = round((last['guests'] / ly['guests'] - 1) * 100, 1)
         F.append({'title': 'More guests or bigger checks?',
                   'detail': f"{mon_s(last['month'])} had {last['guests']:,} guests, {'+' if gp>=0 else '−'}{abs(gp)}% vs {ly['guests']:,} a year earlier. The average check went from ${last['ly_avg_check']:.2f} to ${last['avg_check']:.2f}."})
-    print(json.dumps({'months': months, 'mix': share, 'findings': F}, ensure_ascii=False, indent=1))
+    yd = [d for d in D if d['date'][:4] == yday[:4]]
+    lyd = [d for d in D if d['date'][:4] == str(int(yday[:4]) - 1) and d['date'][5:] <= yday[5:]]
+    ytd = {'net': round(sum(d['net'] for d in yd), 2), 'through': yday, 'guests': sum(d['guests'] for d in yd)}
+    if lyd:
+        ytd['ly_net'] = round(sum(d['net'] for d in lyd), 2)
+        ytd['pct'] = round((ytd['net'] / ytd['ly_net'] - 1) * 100, 1)
+    print(json.dumps({'ytd': ytd, 'months': months, 'mix': share, 'findings': F}, ensure_ascii=False, indent=1))
 
 
 if __name__ == '__main__':

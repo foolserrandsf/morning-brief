@@ -343,7 +343,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204104632';
+var APP_BUILD='20261204110150';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -891,6 +891,7 @@ function buildCards(){
       if(y.trend||y.forecast){
         var tr2=y.trend||{},fo=y.forecast||{},k=function(n){return '$'+(Math.round((+n||0)/100)/10).toLocaleString('en-US')+'k'},sg=function(p){return p==null?'':'<b class="'+(p>=0?'pos':'neg')+'">'+(p>=0?'+':'−')+Math.abs(p)+'%</b>'};
         h+=SEC('Trend and forecast','<div class="tf">'+
+          (y.ytd&&y.ytd.net!=null?'<div style="grid-column:1/-1"><span>'+esc(String(y.ytd.through||'').slice(0,4))+' so far</span><b>'+money(y.ytd.net)+'</b>'+sg(y.ytd.pct)+'<small>'+(y.ytd.ly_net!=null?'vs '+money(y.ytd.ly_net)+' by this date last year':'')+'</small></div>':'')+
           (tr2.last7!=null?'<div><span>Last 7 days</span><b>'+k(tr2.last7)+'</b>'+sg(tr2.pct7)+'<small>vs the week before</small></div>':'')+
           (tr2.last28!=null?'<div><span>Last 4 weeks</span><b>'+k(tr2.last28)+'</b>'+sg(tr2.pct28)+'<small>vs the 4 before'+(tr2.yoy28_pct!=null?'; '+(tr2.yoy28_pct>=0?'+':'−')+Math.abs(tr2.yoy28_pct)+'% vs last year':'')+'</small></div>':'')+
           (fo.next7?'<div><span>Next 7 days</span><b>~'+k(fo.next7.total)+'</b><small>likely '+k(fo.next7.low)+' to '+k(fo.next7.high)+'</small></div>':'')+
