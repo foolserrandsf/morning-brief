@@ -173,6 +173,7 @@ details.more>.in{padding:2px 16px 14px;font-size:16px;line-height:1.55}
 .stats .sl,.stats .sl.lead{color:var(--soft);font-size:14px;font-weight:400;line-height:1.5;margin-bottom:6px}.stats .sl b.n{color:var(--soft);font-weight:600}
 .conn>span{padding-left:12px;border-left:3px solid var(--line);margin-top:8px}
 .conn .sl b.n,.insight .sl b.n{display:inline;font-size:inherit;margin:0}
+.vsn{font-style:italic;font-size:13.5px;color:var(--soft);margin:-2px 0 6px}
 .mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:150px;margin:10px 0 2px}
 .mb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .mb i{display:block;width:72%;background:var(--teal);border-radius:4px 4px 0 0;opacity:.85}
@@ -342,7 +343,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204104609';
+var APP_BUILD='20261204104632';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -804,7 +805,7 @@ function buildCards(){
       else{
         var v=y.vs_last_week||{},up=(v.diff||0)>=0,top='';
         h+='<div class="money"><span class="v">'+money(y.net)+'</span>'+(v.pct!=null?'<span class="delta '+(up?'up':'dn')+'">'+(up?'+':'−')+money(Math.abs(v.diff))+' ('+(up?'+':'−')+Math.abs(v.pct)+'%)</span>':'')+'</div>'+
-          '<p class="fesub">'+esc(String(y.guests))+' guests'+(y.avg_check?', '+money2(y.avg_check)+' average check':'')+(v.net!=null?'. '+(function(){var lab='Last '+wdn;if(v.date&&y.date){var g=(new Date(y.date+'T12:00:00')-new Date(v.date+'T12:00:00'))/864e5;if(Math.round(g)!==7)lab=new Date(v.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}return lab})()+': '+money(v.net):'')+'</p>'+(v.note?'<p class="small" style="margin-top:-4px">'+SL(v.note)+'</p>':'');
+          '<p class="fesub">'+esc(String(y.guests))+' guests'+(y.avg_check?', '+money2(y.avg_check)+' average check':'')+(v.net!=null?'. '+(function(){var lab='Last '+wdn;if(v.date&&y.date){var g=(new Date(y.date+'T12:00:00')-new Date(v.date+'T12:00:00'))/864e5;if(Math.round(g)!==7)lab=new Date(v.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}return lab})()+': '+money(v.net):'')+'</p>'+(v.note?'<p class="vsn">('+esc(String(v.note).replace(/^\(|\)$/g,''))+')</p>':'');
         var sh=y.shifts||[],tpc=function(x){return x.tip_pct!=null?x.tip_pct:(x.sales?Math.round(x.tips/x.sales*1000)/10:null)},shl=function(x){return esc(x.hours||x.shift)+(x.who?', '+esc(x.who):'')};
         if(!y.tips_real)top+=FR('Tips','~'+money(y.tips),'Real tips aren\'t in yet; this is an estimate.');
         else if(sh.length===1)top+=FR('Tips',money(y.tips),(y.tip_pct!=null?y.tip_pct+'% of sales. ':'')+shl(sh[0]));
