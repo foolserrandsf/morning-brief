@@ -72,3 +72,11 @@ Outcome:
 
 ## Late Fool's Errand numbers (Nov 5)
 - Upserve's emails land around 5:30–6:00 AM and the Sales sheet's Daily row can appear after the 6:02 brief. Before writing fe_yesterday as "not_yet", check the Daily tab again every 5 minutes for up to 30 minutes (until about 6:35 AM); only then publish it as not yet posted.
+
+## Fool's Errand card changes (Dec 4)
+- REMOVED from the card: "Menu updates", the "What's left" glasses/kegs inventory counts, and the expenses and bills section. Don't build fe_yesterday.menu_updates, pours, kegs, kegs_note, bills or expenses any more (the app ignores them). Bills and inventory still never go in Needs you.
+- NEW "Sales mix" (fe_yesterday.sales_mix): what share of sales each kind of drink/food and each item is, for yesterday, the month so far and the year so far.
+  1. Read yesterday's "Daily Product Mix" CSV (Drive folder "2 - Daily Product Mix (wine, beer, food)", 1_Ptkm3081fZ7xqeT3NgB1pK2h26uSwpx; or the Upserve email attachment) and save its text, exactly, to a scratch file.
+  2. `python3 tools/sales_mix.py add <file> <yesterday YYYY-MM-DD>` (stores it in data/mix.enc; commit that file with the brief).
+  3. `python3 tools/sales_mix.py build <yesterday>` prints {"sales_mix": {...}}: put that object in fe_yesterday.sales_mix unchanged.
+  If a day's product mix is missing, add it as soon as it turns up (any earlier day can be added later the same way).
