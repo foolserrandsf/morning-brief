@@ -325,7 +325,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204095641';
+var APP_BUILD='20261204095730';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -837,7 +837,7 @@ function buildCards(){
               var row='<span class="smn">'+esc(g.name)+'</span><span class="smv"><b>'+g.pct.toFixed(1)+'%</b><small>'+money(g.net)+'</small></span><span class="smbar"><i style="width:'+Math.max(2,g.pct/max*100)+'%"></i></span>';
               var its=(g.items||[]);
               if(its.length<2)return '<div class="smg">'+row+'</div>';
-              return '<details class="smg"><summary>'+row+'</summary><div class="smi">'+its.map(function(it){return '<div><span>'+esc(it.name)+'<small>'+it.sold+' sold</small></span><span><b>'+it.pct.toFixed(1)+'%</b><small>'+money(it.net)+'</small></span></div>'}).join('')+'</div></details>'}).join('')+'</div>'}).join('');
+              return '<details class="smg"><summary>'+row+'</summary><div class="smi">'+its.map(function(it){return '<div><span>'+esc(it.name)+(it.sold?'<small>'+it.sold+' sold</small>':'')+'</span><span><b>'+it.pct.toFixed(1)+'%</b><small>'+money(it.net)+'</small></span></div>'}).join('')+'</div></details>'}).join('')+'</div>'}).join('');
         var yr=sm.periods[sm.periods.length-1],top=(yr.groups.filter(function(g){return !/fees/i.test(g.name)})[0]||{});
         DR.push(DRW('Sales mix',top.name?esc(top.name)+' '+top.pct.toFixed(0)+'%, '+esc(yr.label.charAt(0).toLowerCase()+yr.label.slice(1)):'',
           '<div class="smw">'+tabs+panels+'<p class="stats">Tap a row to see each item. '+esc(sm.note||'')+'</p></div>'));

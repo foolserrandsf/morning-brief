@@ -79,6 +79,9 @@ Outcome:
   1. Read yesterday's "Daily Product Mix" CSV (Drive folder "2 - Daily Product Mix (wine, beer, food)", 1_Ptkm3081fZ7xqeT3NgB1pK2h26uSwpx; or the Upserve email attachment) and save its text, exactly, to a scratch file.
   2. `python3 tools/sales_mix.py add <file> <yesterday YYYY-MM-DD>` (stores it in data/mix.enc; commit that file with the brief).
   3. `python3 tools/sales_mix.py build <yesterday>` prints {"sales_mix": {...}}: put that object in fe_yesterday.sales_mix unchanged.
+  4. Earlier data is already loaded (Dec 4): Jan–Sep 2026 as monthly group totals (Sales sheet, Monthly tab, from Denise's Upserve Product Mix reports) and Oct 1–10 from the October monthly product mix. Views: day, month so far, "Since Oct 1" (full item detail), "2026 so far" (wine as one line, since Jan–Sep has no glass/bottle/to-go split).
+  5. On the 1st of each month a "Monthly Product Mix" CSV arrives; nothing to do with it, the daily files already cover it. If an item is renamed in Upserve and add-rest complains, add the old→new name to ALIAS in tools/sales_mix.py.
+  6. Starting a new year: add-totals isn't needed; the year view just starts from the daily files.
   If a day's product mix is missing, add it as soon as it turns up (any earlier day can be added later the same way).
 
 ## Brain Dump card (Dec 4)
