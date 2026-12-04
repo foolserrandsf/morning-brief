@@ -99,3 +99,9 @@ Brain Dump is Denise's life organizer (tasks, reminders, ideas), a Claude artifa
    - Each item: {id, title, icon (area emoji: Fool's Errand 🍺, Home 🏠, Errands 🛒, Personal 💛, Family & Friends 👨‍👩‍👧, Money & Admin 💵, Travel ✈️, Learning 📚, Fun 🎉, Other 🗂️), area, time ("3:00 PM" or ""), due ("Due today" / "Due Mon" or "" — only when due is set), mins, next (the item's first move, or ""), priority, done}.
 5. focus.one_thing: if a high-priority Brain Dump to-do is due today or tomorrow, make it the one thing unless something in her email is clearly more urgent.
 6. Never create, delete or edit Brain Dump items beyond step 2. Never copy anything private from Brain Dump into a phone notification.
+
+## Her work shifts (Dec 4)
+Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and closes Tuesday (6 PM–midnight), but swaps happen. The source of truth is the "Staff schedule" tab of the Sales sheet (1vuJq-PQFmdoSizNIP3xg37R1ZIl_dLIPmAPIoEkcZVM): any day where "Denise" is in the Opener or Closer(s) column. Times: use the hours written next to her name, e.g. "Denise (5-8:30pm)"; otherwise the "Shift schedule" tab's hours for that weekday (opener = AM shift, closer = PM shift).
+- calendar: add her shift for today as an item {"time": "2:00 PM", "end": "8:30 PM", "title": "Work: Fool's Errand (opening)", "where": "Fool's Errand"}, sorted with the rest.
+- coming: add her shifts in the next 3 days (kind "event", what "Work: Fool's Errand 2–8:30 PM").
+- brain_dump.week: put "🍺 Work 2–8:30 PM" first in that day's events. brain_dump.note and focus must account for the shift (e.g. errands before it; nothing after a midnight close).
