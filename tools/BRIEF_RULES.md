@@ -137,3 +137,9 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - Build calendar, coming, focus and brain_dump.week from a FRESH Google Calendar list_events call and a fresh read of the Staff schedule tab in THIS run. Never carry events, shifts or plans over from an earlier brief.
 - Before publishing, check every dated line against those two reads: anything not there comes out (e.g. a cancelled event, a shift someone else is covering).
 - Never suggest or schedule a task during one of her shifts or on top of a timed event. A task that needs a few hours out of the house (shopping, errands) can't go on a shift day.
+
+## Brain Dump plan options (Dec 4)
+- Brain Dump docs with a `planGroup` field are side-by-side plan options (A/B/C) for one day, shown in Brain Dump's Plans tab.
+- They are NOT tasks. Never list their steps as to-dos and never count them in today/week/streak numbers.
+- On that day (and the day before), show one line instead, e.g. "Tuesday plans A/B/C are in Brain Dump → Plans."
+- Once Denise picks one, only the chosen plan stays (Claude deletes the others).
