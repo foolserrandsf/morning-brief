@@ -4,6 +4,7 @@
   python3 tools/sales_mix.py add PRODUCT_MIX.csv [DATE]   store one day's Upserve product mix (DATE from the file if omitted)
   python3 tools/sales_mix.py build DATE                   print {"sales_mix": {...}} for fe_yesterday (DATE = yesterday, SF)
   python3 tools/sales_mix.py add-rest MONTHLY.csv FROM TO  store FROM..TO as (monthly product mix) minus (daily files already saved for that month)
+  python3 tools/sales_mix.py add-months ITEMS.json        store item-level month blocks {"YYYY-MM": [[name, cat, sold, net], ...]} (Upserve HQ pmix/items.json)
   python3 tools/sales_mix.py add-totals ROWS.json          store month totals by group: [["2026-01", wine, beer, non_alc, food, fees], ...]
                                                           (from the Monthly tab of the Sales sheet; wine there = glass + bottles + to-go)
 
@@ -192,6 +193,20 @@ def cmd_add_totals(path):
     print(len(rows), 'months saved')
 
 
+def cmd_add_months(path):
+    """Item-level monthly product mix: {"YYYY-MM": [[name, category, sold, net], ...]} (from Upserve HQ pmix/items.json)."""
+    data = json.load(open(path))
+    mix = load()
+    B = mix.setdefault('_blocks', {})
+    for m, items in sorted(data.items()):
+        y, mo = map(int, m.split('-'))
+        last = (dt.date(y + mo // 12, mo % 12 + 1, 1) - dt.timedelta(days=1)).isoformat()
+        B[f'{m}-01..{last}'] = {'from': f'{m}-01', 'to': last, 'source': 'Upserve HQ product mix (items)',
+                                'items': [[norm(n), c, s, round(float(v), 2)] for n, c, s, v in items]}
+        print(m, len(items), 'items', f"${sum(float(i[3]) for i in items):,.2f}")
+    P.enc(mix, MIX)
+
+
 def cmd_build(date):
     mix = load()
     have = sorted(d for d in mix if not d.startswith('_') and d <= date and mix[d])
@@ -249,6 +264,8 @@ if __name__ == '__main__':
         cmd_add(a[1], a[2] if len(a) > 2 else None)
     elif a and a[0] == 'add-rest':
         cmd_add_rest(a[1], a[2], a[3])
+    elif a and a[0] == 'add-months':
+        cmd_add_months(a[1])
     elif a and a[0] == 'add-totals':
         cmd_add_totals(a[1])
     elif a and a[0] == 'build':
