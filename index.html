@@ -325,7 +325,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204101741';
+var APP_BUILD='20261204102303';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -791,13 +791,14 @@ function buildCards(){
         if(mt&&mt.net!=null){var mu=(mt.pct||0)>=0;top+=FR('Month to date',money(mt.net),mt.prev_net!=null?'<span class="dl '+(mu?'up':'dn')+'">'+(mu?'+':'−')+Math.abs(mt.pct)+'%</span> vs '+money(mt.prev_net)+' '+esc(mt.prev_label||'at this point last month'):'')}
         h+='<div class="frl">'+top+'</div>';
         var rg=y.regulars||[];
-        h+=rg.length?'<div class="fel">'+esc((y.regulars_label||'Regulars in').replace(/:\s*$/,''))+'</div><div class="frl">'+rg.map(function(r){
+        var rgl=esc((y.regulars_label||'Regulars in').replace(/:\s*$/,''));
+        h+=rg.length?DRW(rgl,rg.length+(rg.length===1?' regular: ':' regulars: ')+rg.slice(0,2).map(function(r){return esc(r.name)}).join(', ')+(rg.length>2?' +'+(rg.length-2):''),'<div class="frl">'+rg.map(function(r){
           var ln=[];
           if(r.time||r.tip!=null)ln.push((r.time?'In at '+esc(r.time):'')+(r.time&&r.tip!=null?', ':'')+(r.tip!=null?(r.time?'tipped ':'Tipped ')+(r.tip%1?money2(r.tip):money(r.tip)):'')+'.');
           if(r.streak)ln.push(esc(r.streak)+'.');
           if(r.since_spent!=null)ln.push(esc(r.since_label||'So far')+': '+money2(r.since_spent)+' spent'+(r.since_tipped!=null?', '+money2(r.since_tipped)+' tipped':'')+'.');
           if(!ln.length)ln.push(r.note?esc(r.note):r.visits+' visits');
-          return FR(esc(r.name),r.spent!=null?money2(r.spent):'',ln.join('<br>'))}).join('')+'</div>':'<p class="fesub">No regulars from the Regulars tab came in.</p>';
+          return FR(esc(r.name),r.spent!=null?money2(r.spent):'',ln.join('<br>'))}).join('')+'</div>'):'<p class="fesub">No regulars from the Regulars tab came in.</p>';
       }
       var ideas0=(y.ideas)||[];
       IDEAS=ideas0;
