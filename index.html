@@ -345,7 +345,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204115418';
+var APP_BUILD='20261204115756';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -1273,7 +1273,6 @@ function bdRow(x){var on=bdOn(x),m=[];
   if(x.icon||x.area)m.push(esc((x.icon?x.icon+' ':'')+(x.area||'')));if(x.time)m.push(esc(x.time));if(x.due)m.push('<span class="hot">'+esc(x.due)+'</span>');if(x.mins)m.push('~'+esc(x.mins<60?x.mins+' min':(Math.round(x.mins/6)/10)+' hr'));
   return '<label class="si'+(on?' got':'')+'" id="bd-'+esc(x.id)+'"><input type="checkbox" '+(on?'checked ':'')+'onchange="bdTog(\''+esc(x.id)+'\',this.checked)"><span><b>'+(x.priority==='high'&&!on?'🔺 ':'')+esc(x.title)+'</b>'+(m.length?'<span class="bdm">'+m.join(' · ')+'</span>':'')+(x.next&&!on?'<span class="bdm">First move: '+esc(x.next)+'</span>':'')+'</span></label>'}
 function bdHTML(bd){var T=bd.today||[],L=bd.slide||[],W=bd.week||[],h='<div class="bd" id="bdbox">';
-  if(bd.note)h+='<p class="bdlead">'+esc(bd.note)+'</p>';
   h+=T.length?T.map(bdRow).join(''):'<p class="empty">Nothing on today\'s list. Plan your week in Brain Dump, or enjoy the breathing room.</p>';
   if(L.length)h+=more('Let slide ('+L.length+')',L.map(bdRow).join(''));
   if(W.length)h+=more('The rest of your week',W.map(function(d){return '<div class="bdday"><b>'+esc(d.day)+'</b>'+(d.events&&d.events.length?'<span>📅 '+esc(d.events.join(' · '))+'</span>':'')+(d.tasks&&d.tasks.length?'<span>'+esc(d.tasks.join(' · '))+'</span>':'<span>No tasks yet</span>')+'</div>'}).join('')+(bd.no_day?'<p class="small">'+esc(bd.no_day)+' more '+(bd.no_day===1?'thing has':'things have')+' no day yet.</p>':''));

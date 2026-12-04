@@ -95,7 +95,7 @@ Brain Dump is Denise's life organizer (tasks, reminders, ideas), a Claude artifa
    - week: the next 6 days, each {day: "Sat Dec 5", events: [calendar event titles that day, short], tasks: [open to-do titles that day]}.
    - no_day: count of open to-dos with no day.
    - streak: consecutive days, ending today or yesterday, with at least one doneAt. week_done: to-dos done since Monday 00:00.
-   - note: ONE short, specific, encouraging line about the day's shape (e.g. "Light day. Knock out the dresser stand before Mom & Pops land Tuesday."). Only facts from Brain Dump and her calendar.
+   - note: leave it out (Denise, Dec 4: no summary line under Brain Dump). Was: ONE short line about the day's shape (e.g. "Light day. Knock out the dresser stand before Mom & Pops land Tuesday."). Only facts from Brain Dump and her calendar.
    - Each item: {id, title, icon (area emoji: Fool's Errand 🍺, Home 🏠, Errands 🛒, Personal 💛, Family & Friends 👨‍👩‍👧, Money & Admin 💵, Travel ✈️, Learning 📚, Fun 🎉, Other 🗂️), area, time ("3:00 PM" or ""), due ("Due today" / "Due Mon" or "" — only when due is set), mins, next (the item's first move, or ""), priority, done}.
 5. focus.one_thing: if a high-priority Brain Dump to-do is due today or tomorrow, make it the one thing unless something in her email is clearly more urgent.
 6. Never create, delete or edit Brain Dump items beyond step 2. Never copy anything private from Brain Dump into a phone notification.
@@ -130,3 +130,5 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - The app now shows ONE card after Good morning: today's calendar, Brain Dump to-dos, Coming up, the Shopping list, then Needs you. Keep building calendar, coming, brain_dump and inbox as separate fields; the app combines them.
 - brain_dump.shopping (new): the Shopping list pulls from Brain Dump. List every open Brain Dump to-do that is a purchase: area "Errands", or tag "shopping", or a title starting with Buy / Get / Order / Pick up / Shop (not "Get ready…" and not reminders). Each {id, title, due ("Due Sun", or "Due Dec 22" when 7+ days out, or ""), area, done}. Soonest due first. Checking one off in the app syncs back to Brain Dump like any Brain Dump to-do.
 - Calendar and week events come ONLY from her calendar as it is at build time (re-read it each run). A cancelled or deleted event (e.g. Friendsmas, Dec 6) must not appear anywhere: calendar, coming, brain_dump.week.
+
+- Never say a Brain Dump job is finished unless that exact item is checked off (Dec 4: "Buy a dresser" was done, but assembling it was not).
