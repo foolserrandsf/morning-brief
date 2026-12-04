@@ -165,7 +165,11 @@ details.more>summary{list-style:none;cursor:pointer;padding:12px 14px;font-weigh
 details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:'+';font:700 20px/1 var(--sans);color:var(--soft)}
 details.more[open]>summary::after{content:'−'}
-details.more>.in{padding:0 14px 12px;font-size:16.5px}
+details.more>.in{padding:2px 16px 14px;font-size:16px;line-height:1.55}
+.sl{display:block;margin:0 0 8px}.sl:last-child{margin-bottom:0}
+.ph{padding:10px 0;border-bottom:1px solid var(--line)}.ph:last-of-type{border-bottom:0}.ph b{display:block;font-size:16px;margin-bottom:3px}.ph span{display:block;font-size:15px;line-height:1.45}.ph span.src{color:var(--soft);font-size:14px;margin-top:3px}
+.ppl.g .p>span:first-child{white-space:nowrap;flex:none}.ppl.g .p small{line-height:1.35}
+.pts li+li{margin-top:12px}
 details.more>.in p:first-child{margin-top:0}
 .facts{margin:12px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .facts .f{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:11px 13px;border-top:1px solid var(--line)}
@@ -258,7 +262,7 @@ details.more>.in p:first-child{margin-top:0}
 .tf small{font-size:13px;color:var(--soft);line-height:1.35}
 .insight>b{display:block;margin-bottom:2px}
 .conn summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:baseline}.conn summary::-webkit-details-marker{display:none}.conn summary::after{content:'+';font-weight:700;color:var(--soft);font-size:18px}.conn[open] summary::after{content:'−'}.conn span{margin-top:4px}
-.conn{padding:10px 0;border-top:1px solid rgba(127,127,127,.18)}.conn:first-of-type{border-top:0}.conn b{display:block;font-size:16.5px;margin-bottom:2px}.conn span{display:block}
+.conn{padding:10px 0;border-top:1px solid rgba(127,127,127,.18)}.conn:first-of-type{border-top:0}.conn b{display:block;font-size:16.5px;margin-bottom:2px}.conn span{display:block;line-height:1.55;margin-top:6px}
 .fesub{font-size:15px;color:var(--soft);margin:4px 0 0}
 .frl{display:grid;margin-top:4px}
 .fr{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}.frl>.fr:last-child{border-bottom:0}
@@ -325,7 +329,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204102303';
+var APP_BUILD='20261204103044';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -708,6 +712,7 @@ function labelsIn(text){var n=' '+lnorm(text)+' ',out=[];LBLS.forEach(function(e
 function TH(text,photo,cls){var l=labelFor(text,photo);return l?'<button type="button" class="th'+(cls?' '+cls:'')+'" data-full="'+esc(l.f)+'" aria-label="See the label"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>':''}
 document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('.th[data-full]');if(!th)return;e.preventDefault();e.stopPropagation();
   var o=document.createElement('div');o.className='lbox';o.innerHTML='<img src="'+th.getAttribute('data-full')+'" alt="Label">';o.onclick=function(){o.remove()};document.body.appendChild(o)},true);
+function SL(t){t=String(t==null?'':t).trim();if(!t)return '';var out=[],buf='',parts=t.split(/(?<=[.!?])\s+(?=[A-Z0-9$"'(“‘])/);parts.forEach(function(x){if(buf&&/(?:^|\s)[A-Z]\.$/.test(buf)){buf+=' '+x;return}if(buf)out.push(buf);buf=x});if(buf)out.push(buf);return out.map(function(x){return '<span class="sl">'+esc(x)+'</span>'}).join('')}
 function more(label,html){return html?'<details class="more"><summary>'+esc(label)+'</summary><div class="in">'+html+'</div></details>':''}
 function paras(a){return (a||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')}
 function money(n){return '$'+Math.round(+n||0).toLocaleString('en-US')}
@@ -781,7 +786,7 @@ function buildCards(){
       else{
         var v=y.vs_last_week||{},up=(v.diff||0)>=0,top='';
         h+='<div class="money"><span class="v">'+money(y.net)+'</span>'+(v.pct!=null?'<span class="delta '+(up?'up':'dn')+'">'+(up?'+':'−')+money(Math.abs(v.diff))+' ('+(up?'+':'−')+Math.abs(v.pct)+'%)</span>':'')+'</div>'+
-          '<p class="fesub">'+esc(String(y.guests))+' guests'+(y.avg_check?', '+money2(y.avg_check)+' average check':'')+(v.net!=null?'. '+(function(){var lab='Last '+wdn;if(v.date&&y.date){var g=(new Date(y.date+'T12:00:00')-new Date(v.date+'T12:00:00'))/864e5;if(Math.round(g)!==7)lab=new Date(v.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}return lab})()+': '+money(v.net):'')+'</p>'+(v.note?'<p class="small" style="margin-top:-4px">'+esc(v.note)+'</p>':'');
+          '<p class="fesub">'+esc(String(y.guests))+' guests'+(y.avg_check?', '+money2(y.avg_check)+' average check':'')+(v.net!=null?'. '+(function(){var lab='Last '+wdn;if(v.date&&y.date){var g=(new Date(y.date+'T12:00:00')-new Date(v.date+'T12:00:00'))/864e5;if(Math.round(g)!==7)lab=new Date(v.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}return lab})()+': '+money(v.net):'')+'</p>'+(v.note?'<p class="small" style="margin-top:-4px">'+SL(v.note)+'</p>':'');
         var sh=y.shifts||[],tpc=function(x){return x.tip_pct!=null?x.tip_pct:(x.sales?Math.round(x.tips/x.sales*1000)/10:null)},shl=function(x){return esc(x.hours||x.shift)+(x.who?', '+esc(x.who):'')};
         if(!y.tips_real)top+=FR('Tips','~'+money(y.tips),'Real tips aren\'t in yet; this is an estimate.');
         else if(sh.length===1)top+=FR('Tips',money(y.tips),(y.tip_pct!=null?y.tip_pct+'% of sales. ':'')+shl(sh[0]));
@@ -821,10 +826,14 @@ function buildCards(){
       // Profit
       var pr='',phow='',ptot=0,pdays='';
       [['btg_profit','Wine by the glass'],['beer_profit','Beer']].forEach(function(cfg){var bp=y[cfg[0]];if(!bp||!(bp.rows||[]).length)return;
-        pdays=pdays||(bp.days||[]).join(' and ');
+        bp=Object.assign({},bp);var base={},rows=[];bp.rows.forEach(function(r){var nm=String(r.wine||r.item||'');var m=/^(.*?),\s*happy hour$/i.exec(nm);if(m){var key=SPL(m[1])[0].trim();var tgt=null;rows.forEach(function(x){if(SPL(x.wine||x.item)[0].trim()===key)tgt=x});if(tgt){(tgt.hh=tgt.hh||[]).push(r);return}}rows.push(Object.assign({},r))});bp.rows=rows;
+        pdays=pdays||(bp.days||[]).map(function(d){return String(d).replace(/\s*\(SF\)/,'')}).join(' and ');
         pr+='<div class="fel">'+cfg[1]+'</div><div class="frl">'+bp.rows.map(function(r){var tot=r.days.reduce(function(a,d){return a+(d?d[2]:0)},0),sp=SPL(r.wine||r.item);ptot+=tot;
-          return FR(esc(sp[0]),money(tot),(sp[1]?esc(sp[1])+'. ':'')+r.days.map(function(d,i){var dl=esc((bp.days[i]||'').split(' ')[0]);return d?dl+' '+money(d[2])+' ('+d[0]+' '+(r.unit||'gl')+')':dl+' no data'}).join(', '))}).join('')+'</div>';
-        phow+='<p class="fel">'+cfg[1]+'</p>'+bp.rows.map(function(r){return '<p><b>'+esc(r.wine||r.item)+'</b>: $'+r.price+' each; costs about $'+r.cost_glass.toFixed(2)+' each ('+r.pct+'% of the price). '+esc(r.basis)+'.</p>'}).join('')+(bp.missing?'<p>'+esc(bp.missing)+'</p>':'')+(bp.note?'<p class="stats">'+esc(bp.note)+'</p>':'')});
+          var un=r.unit||'glasses',one=r.days.length===1,hh=r.hh||[];hh.forEach(function(h){tot+=h.days.reduce(function(a,d){return a+(d?d[2]:0)},0)});ptot+=hh.reduce(function(a,h){return a+h.days.reduce(function(b,d){return b+(d?d[2]:0)},0)},0);
+          var dline=function(rr,lab){return rr.days.map(function(d,i){var dl=esc((bp.days[i]||'').replace(/\s*\(SF\)/,'').split(' ')[0]);return d?(one?'':dl+': ')+d[0]+' '+(d[0]===1?({glasses:'glass',pours:'pour',cans:'can'}[un]||un):un)+' at $'+rr.price+lab+', '+money(d[1]):dl+': no data'}).join('<br>')};
+          return FR(esc(sp[0]),money(tot),(sp[1]?esc(sp[1])+'<br>':'')+dline(r,'')+hh.map(function(h){return '<br>'+dline(h,' (happy hour)')}).join(''))}).join('')+'</div>';
+        var each=function(r){return /can/.test(r.unit||'')?'a can':/pour/.test(r.unit||'')?'a pour':'a glass'};
+        phow+='<p class="fel">'+cfg[1]+'</p>'+bp.rows.map(function(r){return '<div class="ph"><b>'+esc(r.wine||r.item)+'</b><span>Sells for $'+r.price+(r.hh&&r.hh.length?' ($'+r.hh[0].price+' at happy hour)':'')+'. Costs about $'+r.cost_glass.toFixed(2)+' '+each(r)+', '+Math.round(r.pct)+'% of the price'+(r.hh&&r.hh.length?' ('+Math.round(r.hh[0].pct)+'% at happy hour)':'')+'.</span><span class="src">Cost from: '+esc(String(r.basis||'').replace(/\.$/,''))+'</span></div>'}).join('')+(bp.missing?'<p class="fel">Left out (no cost yet)</p><p>'+SL(bp.missing)+'</p>':'')+(bp.note?'<p class="stats" style="margin-top:12px">'+SL(bp.note)+'</p>':'')});
       if(pr)DR.push(DRW('Profit',money(ptot)+', '+esc(pdays),pr+'<div class="frl">'+FR('Wine and beer together',money(ptot),'','tot')+'</div>'+more('How profit is worked out',phow)));
       // Sales mix: share of sales by kind of drink/food and by item (yesterday, month, year)
       var sm=y.sales_mix;
@@ -841,7 +850,7 @@ function buildCards(){
               return '<details class="smg"><summary>'+row+'</summary><div class="smi">'+its.map(function(it){return '<div><span>'+esc(it.name)+(it.sold?'<small>'+it.sold+' sold</small>':'')+'</span><span><b>'+it.pct.toFixed(1)+'%</b><small>'+money(it.net)+'</small></span></div>'}).join('')+'</div></details>'}).join('')+'</div>'}).join('');
         var yr=sm.periods[sm.periods.length-1],top=(yr.groups.filter(function(g){return !/fees/i.test(g.name)})[0]||{});
         DR.push(DRW('Sales mix',top.name?esc(top.name)+' '+top.pct.toFixed(0)+'%, '+esc(yr.label.charAt(0).toLowerCase()+yr.label.slice(1)):'',
-          '<div class="smw">'+tabs+panels+'<p class="stats">Tap a row to see each item. '+esc(sm.note||'')+'</p></div>'));
+          '<div class="smw">'+tabs+panels+'<p class="stats"><span class="sl">Tap a row to see each item.</span>'+SL(sm.note||'')+'</p></div>'));
       }
       // Tips by bartender
       var wt=y.weekly_tips;
@@ -853,7 +862,7 @@ function buildCards(){
           if((p.opener_owed||0)>0.005)ow+=FR(esc(p.name),money(p.opener_owed),'Opener pay (separate pool)','owe');
           if(p.balance<-0.005)ow+=FR(esc(p.name),money(-p.balance),'Paid more than earned','low')});
         var each='<div class="ppl">'+wt.people.map(function(p){return '<div class="p"><span>'+esc(p.name)+'</span><small>'+(!p.tips&&p.opener_pay?'opener shifts only, no tips'+(p.shifts?' ('+p.shifts+' shift'+(p.shifts>1?'s':'')+')':''):p.shifts||p.tips?'earned '+money(p.tips)+' in tips'+(p.shifts?', '+p.shifts+' shift'+(p.shifts>1?'s':''):''):'no tracked shifts yet')+(p.opener_pay?'<br>'+money(p.opener_pay)+' opener pay'+(p.opener_owed!=null?(p.opener_owed>0.005?', '+money(p.opener_owed)+' owed':', all paid'):''):'')+(p.last_paid&&p.last_paid.date?'<br>last payout '+money(p.last_paid.amount)+' on '+esc(p.last_paid.date):'')+(p.balance!=null?'<br>'+(p.balance>0.005?'<b class="owed">tips owed '+money(p.balance)+'</b>':p.balance<-0.005?'<b class="over">paid '+money(-p.balance)+' more than earned</b>':'<b class="ok">tips all paid</b>'):'')+'</small></div>'}).join('')+'</div>'+
-          (wt.note?'<p class="stats">'+esc(wt.note)+'</p>':'')+((wt.unmatched||[]).length?'<p class="stats">Payments I couldn\'t match to a bartender: '+wt.unmatched.map(function(u){return esc(u.name)+' '+money(u.amount)+(u.date?' ('+esc(u.date)+')':'')}).join('; ')+'</p>':'');
+          (wt.note?'<p class="stats">'+SL(wt.note)+'</p>':'')+((wt.unmatched||[]).length?'<p class="stats">Payments I couldn\'t match to a bartender: '+wt.unmatched.map(function(u){return esc(u.name)+' '+money(u.amount)+(u.date?' ('+esc(u.date)+')':'')}).join('; ')+'</p>':'');
         var owt=wt.people.reduce(function(a,p){return a+(p.balance>0.005?p.balance:0)+((p.opener_owed||0)>0.005?p.opener_owed:0)},0);
         DR.push(DRW('Tips by bartender',(owt?money(owt)+' still owed':'Everyone paid')+(wt.week?', '+esc(SPL(wt.week)[0]):''),'<div class="frl">'+tr+'</div>'+(ow?'<div class="fel">Still owed</div><div class="frl">'+ow+'</div>':'<p class="fesub">Everyone is paid up.</p>')+more('Each bartender, and how it\'s counted',each)));
       }
@@ -865,7 +874,7 @@ function buildCards(){
           (tr2.last28!=null?'<div><span>Last 4 weeks</span><b>'+k(tr2.last28)+'</b>'+sg(tr2.pct28)+'<small>vs the 4 before'+(tr2.yoy28_pct!=null?'; '+(tr2.yoy28_pct>=0?'+':'−')+Math.abs(tr2.yoy28_pct)+'% vs last year':'')+'</small></div>':'')+
           (fo.next7?'<div><span>Next 7 days</span><b>~'+k(fo.next7.total)+'</b><small>likely '+k(fo.next7.low)+' to '+k(fo.next7.high)+'</small></div>':'')+
           (fo.next30?'<div><span>Next 30 days</span><b>~'+k(fo.next30.total)+'</b><small>likely '+k(fo.next30.low)+' to '+k(fo.next30.high)+'</small></div>':'')+
-          '</div>'+more('What\'s behind it',(y.analysis?'<p>'+esc(y.analysis)+'</p>':'')+(fo.basis?'<p class="stats">'+esc(fo.basis)+'</p>':'')));
+          '</div>'+more('What\'s behind it',(y.analysis?'<p>'+SL(y.analysis)+'</p>':'')+(fo.basis?'<p class="stats">'+SL(fo.basis)+'</p>':'')));
       }
       // Expenses and bills (info only; paying bills isn't Denise's job)
       var ex=y.expenses,bl=y.bills,eb='';
@@ -883,8 +892,11 @@ function buildCards(){
       if(false&&eb)h+=SEC((ex?esc(ex.month||'')+' expenses and bills':'Bills'),eb+more('Each bill, fixed costs and what\'s counted',ebd),ex&&ex.range?esc(ex.range):'');
       if(DR.length)h+='<div class="fes fedr">'+DR.join('')+'</div>';
     }
-    if(y&&y.connections&&y.connections.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+y.connections.map(function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+esc(c.detail)+'</span></details>'}).join('')+(y.connections_basis?more('Where these come from','<p class="stats">'+esc(y.connections_basis)+'</p>'):'')+'</div>';
+    var NOBILL=/\b(bills?|invoices?|supplier|past[- ]due|overdue|expenses?|fixed costs?|melio|late fee|owe[ds]? (?:to )?(?:farm wine|skurnik|vendors?))\b/i;
+    if(y&&y.connections)y.connections=y.connections.filter(function(c){return !NOBILL.test((c.title||'')+' '+(c.detail||''))});
+    if(y&&y.connections&&y.connections.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+y.connections.map(function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+SL(c.detail)+'</span></details>'}).join('')+(y.connections_basis?more('Where these come from','<p class="stats">'+SL(y.connections_basis)+'</p>'):'')+'</div>';
     if(!IDEAS.length&&u&&u.insight)IDEAS=[u.insight];
+    IDEAS=IDEAS.filter(function(x){return !NOBILL.test(typeof x==='string'?x:((x||{}).text||''))});
     if(u&&u.net!=null){
       var dd='';
       if(!y){var d=u.vs_last_week_pct;dd+='<div class="money"><span class="v">'+money(u.net)+'</span>'+(d!=null?'<span class="delta '+(d>=0?'up':'dn')+'">'+(d>=0?'+':'')+d+'% vs last '+wdn+'</span>':'')+'</div><div class="stats">'+u.checks+' checks, '+money(u.avg_check)+' average, '+money(u.tips)+' in tips</div>';}
@@ -893,21 +905,21 @@ function buildCards(){
       var cs=(u.categories||[]).filter(function(c){return c.pct>0}),cc=['#17998C','#3070D0','#B3366A','#D29A1B','#6A57D6','#EC6A3A','#2F9460','#8A93A6'];
       if(cs.length)sold+='<div class="mix" style="margin-top:14px">'+cs.map(function(c,i){return '<i style="width:'+c.pct+'%;background:'+cc[i%cc.length]+'"></i>'}).join('')+'</div><div class="mixkey">'+cs.map(function(c,i){return '<span><i style="background:'+cc[i%cc.length]+'"></i>'+esc(c.name)+' '+c.pct+'%</span>'}).join('')+'</div>';
       if(!y&&(u.tips_by_shift||[]).length)dd+='<div class="ppl" style="margin-top:8px">'+u.tips_by_shift.map(function(x){return '<div class="p"><span>'+esc(x.shift)+'</span><small><b style="color:var(--ink)">'+money(x.tips)+'</b>, '+x.checks+' checks</small></div>'}).join('')+'</div>';
-      h+=dd+'<div class="fes"><h3>More from Upserve</h3>'+more('What sold and the sales mix',sold);
+      h+=dd+'<div class="fes"><h3>More from Upserve</h3>'+(y&&y.sales_mix?'':more('What sold and the sales mix',sold));
       var rg=u.regulars||[],lp=u.lapsed||[],tp=u.top_spenders_30d||[],ppl='';
       var dsince=function(n){var ls=u.ledger_since,cut=new Date(new Date(u.date+'T12:00:00Z').getTime()-n*864e5).toISOString().slice(0,10);return (ls&&ls>cut)?'since '+shortDate(ls):'in '+n+' days'};
       if(u.ledger_since&&u.ledger_since>new Date(new Date(u.date+'T12:00:00Z').getTime()-90*864e5).toISOString().slice(0,10))ppl+='<p class="stats" style="margin:0 0 10px">Visit counts start '+esc(shortDate(u.ledger_since))+', the first night Upserve\'s checks report reached the script, so they\'ll grow from there.</p>';
-      if(rg.length)ppl+='<h3 style="font-size:16.5px;margin:4px 0 8px">In last night, and seen before</h3><div class="ppl">'+rg.slice(0,10).map(function(r){return '<div class="p"><span>'+esc(r.name)+(r.milestone?' <span class="ms">'+r.milestone+'th visit</span>':'')+'</span><small>'+r.visits+' nights '+dsince(90)+', '+money(r.spend_90d)+' spent</small></div>'}).join('')+'</div>';
-      if(lp.length)ppl+='<h3 style="font-size:16.5px;margin:14px 0 8px">Haven\'t seen lately</h3><div class="ppl">'+lp.map(function(r){return '<div class="p"><span>'+esc(r.name)+'</span><small>last in '+esc(shortDate(r.last))+', '+r.visits_90d+' nights '+dsince(90)+'</small></div>'}).join('')+'</div>';
-      if(tp.length)ppl+='<h3 style="font-size:16.5px;margin:14px 0 8px">Top spenders, '+(dsince(30)==='in 30 days'?'last 30 days':dsince(30))+'</h3><div class="ppl">'+tp.map(function(r){return '<div class="p"><span>'+esc(r.name)+'</span><small>'+money(r.spend_30d)+', '+r.visits_30d+' visit'+(r.visits_30d>1?'s':'')+'</small></div>'}).join('')+'</div>';
-      h+=more('Guests: who came back, who\'s missing, top spenders',ppl);
+      if(rg.length&&!(y&&(y.regulars||[]).length))ppl+='<h3 style="font-size:16.5px;margin:4px 0 8px">In last night, and seen before</h3><div class="ppl g">'+rg.slice(0,10).map(function(r){return '<div class="p"><span>'+esc(r.name)+(r.milestone?' <span class="ms">'+r.milestone+'th visit</span>':'')+'</span><small>'+r.visits+' nights '+dsince(90)+', '+money(r.spend_90d)+' spent</small></div>'}).join('')+'</div>';
+      if(lp.length)ppl+='<h3 style="font-size:16.5px;margin:14px 0 8px">Haven\'t seen lately</h3><div class="ppl g">'+lp.map(function(r){return '<div class="p"><span>'+esc(r.name)+'</span><small>last in '+esc(shortDate(r.last))+', '+r.visits_90d+' nights '+dsince(90)+'</small></div>'}).join('')+'</div>';
+      if(tp.length)ppl+='<h3 style="font-size:16.5px;margin:14px 0 8px">Top spenders, '+(dsince(30)==='in 30 days'?'last 30 days':dsince(30))+'</h3><div class="ppl g">'+tp.map(function(r){return '<div class="p"><span>'+esc(r.name)+'</span><small>'+money(r.spend_30d)+', '+r.visits_30d+' visit'+(r.visits_30d>1?'s':'')+'</small></div>'}).join('')+'</div>';
+      h+=more(y&&(y.regulars||[]).length?'Guests: who\'s missing, top spenders':'Guests: who came back, who\'s missing, top spenders',ppl);
       var sp=u.spending;
-      if(sp)h+=more('Spending and invoices',((sp.overdue||[]).length?'<div class="alert"><b>Past due:</b> '+sp.overdue.map(function(x){return esc(x.vendor)+(x.amount!=null?' '+money(x.amount):'')+(x.due?' (was due '+esc(x.due)+')':'')+(x.note?' — '+esc(x.note):'')}).join('; ')+'</div>':'')+(sp.wtd!=null?'<p>'+money(sp.wtd)+' in invoices this week'+(sp.sales_wtd?' against '+money(sp.sales_wtd)+' in sales ('+Math.round(sp.wtd/sp.sales_wtd*100)+'%)':'')+(sp.mtd!=null?'. '+money(sp.mtd)+' this month'+(sp.sales_mtd?' ('+Math.round(sp.mtd/sp.sales_mtd*100)+'% of sales)':''):'')+'.</p>':'')+
+      if(false&&sp)h+=more('Spending and invoices',((sp.overdue||[]).length?'<div class="alert"><b>Past due:</b> '+sp.overdue.map(function(x){return esc(x.vendor)+(x.amount!=null?' '+money(x.amount):'')+(x.due?' (was due '+esc(x.due)+')':'')+(x.note?' — '+esc(x.note):'')}).join('; ')+'</div>':'')+(sp.wtd!=null?'<p>'+money(sp.wtd)+' in invoices this week'+(sp.sales_wtd?' against '+money(sp.sales_wtd)+' in sales ('+Math.round(sp.wtd/sp.sales_wtd*100)+'%)':'')+(sp.mtd!=null?'. '+money(sp.mtd)+' this month'+(sp.sales_mtd?' ('+Math.round(sp.mtd/sp.sales_mtd*100)+'% of sales)':''):'')+'.</p>':'')+
         ((sp.new||[]).length?'<div class="ppl">'+sp.new.map(function(x){return '<div class="p"><span>'+esc(x.vendor)+(x.what?'<br><small style="text-align:left">'+esc(x.what)+'</small>':'')+'</span><small>'+money(x.amount)+(x.due?'<br>due '+esc(x.due):'')+'</small></div>'}).join('')+'</div>':'<p>No new invoices came in.</p>')+
         ((sp.due_soon||[]).length?'<div class="alert"><b>Due soon:</b> '+sp.due_soon.map(function(x){return esc(x.vendor)+' '+money(x.amount)+' ('+esc(x.due)+')'}).join(', ')+'</div>':'')+(sp.note?'<p class="stats">'+esc(sp.note)+'</p>':''));
       h+='</div>';
     }
-    if(IDEAS.length)h+='<div class="fes fedr">'+DRW('Ideas for this week',IDEAS.length+' idea'+(IDEAS.length>1?'s':''),'<div class="insight" style="margin-top:0">'+'<ul class="pts" style="--dot:var(--teal)">'+IDEAS.map(function(x){var o=typeof x==='string'?{text:x}:(x||{}),ls=labelsIn(o.text||'');return '<li>'+(ls.length?'<span class="thstrip">'+ls.map(function(l){return '<button type="button" class="th sm" data-full="'+esc(l.f)+'"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>'}).join('')+'</span>':'')+esc(o.text||'')+ideaNotes(o)+'</li>'}).join('')+'</ul>'+'</div>')+'</div>';
+    if(IDEAS.length)h+='<div class="fes fedr">'+DRW('Ideas for this week',IDEAS.length+' idea'+(IDEAS.length>1?'s':''),'<div class="insight" style="margin-top:0">'+'<ul class="pts" style="--dot:var(--teal)">'+IDEAS.map(function(x){var o=typeof x==='string'?{text:x}:(x||{}),ls=labelsIn(o.text||'');return '<li>'+(ls.length?'<span class="thstrip">'+ls.map(function(l){return '<button type="button" class="th sm" data-full="'+esc(l.f)+'"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>'}).join('')+'</span>':'')+SL(o.text||'')+ideaNotes(o)+'</li>'}).join('')+'</ul>'+'</div>')+'</div>';
     cards.push({id:'fe',title:'Fool\'s Errand yesterday',sub:wdn+' '+shortDate(ydate).replace(/^\w+,\s*/,''),color:'var(--teal)',tint:'#E0F6F3',min:1,must:1,body:h});
   }
   /* 4 · football */

@@ -105,3 +105,12 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - calendar: add her shift for today as an item {"time": "2:00 PM", "end": "8:30 PM", "title": "Work: Fool's Errand (opening)", "where": "Fool's Errand"}, sorted with the rest.
 - coming: add her shifts in the next 3 days (kind "event", what "Work: Fool's Errand 2–8:30 PM").
 - brain_dump.week: put "🍺 Work 2–8:30 PM" first in that day's events. brain_dump.note and focus must account for the shift (e.g. errands before it; nothing after a midnight close).
+
+## Fool's card: no supplier bills or expenses (Denise, Dec 4)
+- Nothing about supplier bills, invoices, past-due amounts, payments to vendors, fixed costs or expenses anywhere on the Fool's Errand card: not in connections, ideas, analysis, upserve.spending or any other field. Leave fe_yesterday.expenses, fe_yesterday.bills and upserve.spending out. (Profit by the glass/keg stays: it uses invoice costs only to work out cost per glass.)
+- Write every longer text (analysis, connections detail, idea text, notes) as short plain sentences, one idea per sentence; the app shows each sentence on its own line.
+- No repeats on the Fool's card (Denise, Dec 4: "fix redundancies"). Each fact appears once:
+  - connections never restate what the top of the card already shows: yesterday's sales vs last week, guests/average check, month to date, tips per shift, or which regulars came in. Use connections only for things not shown elsewhere.
+  - analysis ("What's behind it") explains the trend tiles; don't repeat yesterday's total or the vs-last-week number.
+  - ideas are actions; don't restate a connection's numbers in an idea (refer to it in a few words instead).
+  - happy-hour profit rows are named "<wine>, happy hour" (the app folds them into the wine's own row).
