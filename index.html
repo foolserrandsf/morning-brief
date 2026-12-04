@@ -175,6 +175,7 @@ details.more>.in{padding:2px 16px 14px;font-size:16px;line-height:1.55}
 .conn .sl b.n,.insight .sl b.n{display:inline;font-size:inherit;margin:0}
 .vsn{font-style:italic;font-size:13.5px;color:var(--soft);margin:-2px 0 6px}
 .mergeh{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line)}.mergeh h3{font-size:18px;margin:0}.mergeh small{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.si .sib{display:block;font-size:12.5px;color:var(--soft);margin-top:1px}
 .mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:150px;margin:10px 0 2px}
 .mb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .mb i{display:block;width:72%;background:var(--teal);border-radius:4px 4px 0 0;opacity:.85}
@@ -344,7 +345,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204110932';
+var APP_BUILD='20261204115418';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -778,14 +779,13 @@ function buildCards(){
       if(m&&ix===0)e.note=t.slice(0,m.index).trim()});
     return e}).filter(function(e){return !e._drop});
   var kind=function(w){w=w.toLowerCase();return /birthday|bday/.test(w)?'🎂':/ua\d|flight|narita|sfo|→| to /.test(w)?'✈️':/ day$|holiday/.test(w)?'🗓️':'📌'};
-  var calHTML=cal.length?'<div class="list">'+cal.map(function(e){return '<div class="item"><div class="k">'+esc(e.time)+(e.end?'–'+esc(e.end):'')+' · '+esc(e.title)+'</div>'+(e.where?'<div class="m">'+esc(e.where)+'</div>':'')+(e.note?'<div class="m">'+esc(e.note)+'</div>':'')+'</div>'}).join('')+'</div>':'<p class="empty">Nothing scheduled today. Protect a chunk of it for your one thing.</p>';
-  if(coming.length)calHTML+='<h3 class="comehead">Coming up</h3><div class="coming">'+coming.map(function(c){var d=String(c.date).split(/,?\s+/);return '<div class="cu"><div class="cd"><b>'+esc(d[0].slice(0,3))+'</b><span>'+esc(d.slice(1).join(' '))+'</span></div><div class="cw"><span class="ci">'+(c.icon||{birthday:'🎂',holiday:'🗓️',travel:'✈️',appointment:'🩺',event:'📌'}[c.kind]||kind(c.what||''))+'</span>'+esc(c.what)+'</div></div>'}).join('')+'</div>';
-  shopSeed(b.shopping_add);calHTML+=shopHTML();var shopN=shopList().filter(function(x){return !x.got}).length;
-  cards.push({id:'cal',title:'Today',sub:cal.length+' today'+(coming.length?' · '+coming.length+' coming up':'')+(shopN?' · '+shopN+' to buy':''),color:'var(--sky)',tint:'#E4F1FF',min:1,must:1,body:calHTML});
-  /* 2b · Brain Dump (her life organizer): today's tasks; check-offs sync back to the Brain Dump app */
-  var bd=b.brain_dump;
-  if(bd&&(bd.today||bd.slide||bd.week)){var bdT=bd.today||[],bdOpen=bdT.filter(function(x){return !bdOn(x)}).length;
-    cards.push({id:'bd',title:'Brain Dump',sub:(bdT.length?bdOpen+' of '+bdT.length+' left today':'Nothing planned today')+(bd.streak?' · 🔥 '+bd.streak+'-day streak':''),color:'var(--teal)',tint:'#E6F2F1',min:1,body:bdHTML(bd)})}
+  var calHTML=cal.length?'<div class="list">'+cal.map(function(e){return '<div class="item"><div class="k">'+esc(e.time)+(e.end?'–'+esc(e.end):'')+' · '+esc(e.title)+'</div>'+(e.where?'<div class="m">'+esc(e.where)+'</div>':'')+(e.note?'<div class="m">'+esc(e.note)+'</div>':'')+'</div>'}).join('')+'</div>':'<p class="empty">Nothing on the calendar today.</p>';
+  var comeHTML='';if(coming.length)comeHTML+='<h3 class="comehead">Coming up</h3><div class="coming">'+coming.map(function(c){var d=String(c.date).split(/,?\s+/);return '<div class="cu"><div class="cd"><b>'+esc(d[0].slice(0,3))+'</b><span>'+esc(d.slice(1).join(' '))+'</span></div><div class="cw"><span class="ci">'+(c.icon||{birthday:'🎂',holiday:'🗓️',travel:'✈️',appointment:'🩺',event:'📌'}[c.kind]||kind(c.what||''))+'</span>'+esc(c.what)+'</div></div>'}).join('')+'</div>';
+  /* Denise, Dec 4: one card for the day — calendar, Brain Dump to-dos, Coming up, Shopping list (from Brain Dump), then Needs you */
+  var bd=b.brain_dump,bdHas=bd&&(bd.today||bd.slide||bd.week),bdT=(bd&&bd.today)||[],bdOpen=bdT.filter(function(x){return !bdOn(x)}).length;
+  shopSeed(b.shopping_add);var shopN=shopList().filter(function(x){return !x.got}).length+bdShop().filter(function(x){return !bdOn(x)}).length;
+  var dayHTML=calHTML+(bdHas?'<div class="mergeh"><h3>🧠 Brain Dump</h3><small>'+(bdT.length?bdOpen+' of '+bdT.length+' left today':'Nothing planned today')+(bd.streak?' · 🔥 '+bd.streak+'-day streak':'')+'</small></div>'+bdHTML(bd):'')+comeHTML+shopHTML();
+  cards.push({id:'cal',title:'Today',sub:(cal.length?cal.length+' on the calendar':'Calendar clear')+(bdHas&&bdT.length?' · '+bdOpen+' to-do'+(bdOpen===1?'':'s')+' left':'')+(coming.length?' · '+coming.length+' coming up':'')+(shopN?' · '+shopN+' to buy':''),color:'var(--sky)',tint:'#E4F1FF',min:bdHas?3:1,must:1,body:dayHTML});
   /* 3 · inbox */
   var ib=b.inbox||[];
   cards.push({id:'inbox',title:'Needs you',sub:ib.length?ib.length+' email'+(ib.length>1?'s':'')+' waiting on you':'Inbox zero-ish',color:'var(--coral)',tint:'#FFE7E3',min:2,must:1,
@@ -1053,9 +1053,9 @@ function buildCards(){
   }
   /* Denise's order (Oct 11) */
   // Denise, Dec 4: Needs you lives inside the Brain Dump card, right after Today
-  (function(){var bi=cards.findIndex(function(c){return c.id==='bd'}),ii=cards.findIndex(function(c){return c.id==='inbox'});if(bi<0||ii<0)return;var B=cards[bi],I=cards[ii];
+  (function(){var bi=cards.findIndex(function(c){return c.id==='cal'}),ii=cards.findIndex(function(c){return c.id==='inbox'});if(bi<0||ii<0)return;var B=cards[bi],I=cards[ii];
     B.body+='<div class="mergeh"><h3>Needs you</h3><small>'+esc(I.sub||'')+'</small></div>'+I.body;B.sub=(B.sub||'')+' · '+(I.sub||'');B.must=1;B.min=(B.min||1)+(I.min||0);B.hasInbox=1;cards.splice(ii,1)})();
-  var ORDER=['gm','cal','bd','inbox','fe','bottle','recs','wset','fb','news','kanji','jpx','fil','stocks','crypto','sun','recall','second'];
+  var ORDER=['gm','cal','inbox','fe','bottle','recs','wset','fb','news','kanji','jpx','fil','stocks','crypto','sun','recall','second'];
   cards.sort(function(x,y){var i=ORDER.indexOf(x.id),j=ORDER.indexOf(y.id);return (i<0?99:i)-(j<0?99:j)});
   return cards;
 }
@@ -1279,7 +1279,7 @@ function bdHTML(bd){var T=bd.today||[],L=bd.slide||[],W=bd.week||[],h='<div clas
   if(W.length)h+=more('The rest of your week',W.map(function(d){return '<div class="bdday"><b>'+esc(d.day)+'</b>'+(d.events&&d.events.length?'<span>📅 '+esc(d.events.join(' · '))+'</span>':'')+(d.tasks&&d.tasks.length?'<span>'+esc(d.tasks.join(' · '))+'</span>':'<span>No tasks yet</span>')+'</div>'}).join('')+(bd.no_day?'<p class="small">'+esc(bd.no_day)+' more '+(bd.no_day===1?'thing has':'things have')+' no day yet.</p>':''));
   h+=(bd.link?'<a class="btn bdgo" href="'+esc(bd.link)+'" target="_blank" rel="noopener">Open Brain Dump →</a>':'')+'<p class="small">Check-offs here show up in Brain Dump within the hour.'+(bd.week_done?' '+esc(bd.week_done)+' done this week so far.':'')+'</p></div>';
   return h}
-function bdTog(id,on){bdEv(id,on?'done':'undo');var r=$('bd-'+id);if(r)r.classList.toggle('got',on);
+function bdTog(id,on){bdEv(id,on?'done':'undo');var r=$('bd-'+id);if(r)r.classList.toggle('got',on);var r2=$('bds-'+id);if(r2)r2.classList.toggle('got',on);
   if(on){var bd=S.brief.brain_dump||{},T=bd.today||[],left=T.filter(function(x){return !bdOn(x)}).length;
     if(T.some(function(x){return x.id===id})&&!left)cheer('Today\'s list is done! 🎉',90);else cheer(['One down!','Nice. Keep going.','Checked!','Look at you go.'][Math.floor(Math.random()*4)],30)}}
 /* shopping list: add/check/remove events kept in DONE.shop, so they sync across devices like everything else */
@@ -1289,8 +1289,9 @@ function shopList(){var ev=Object.keys(DONE.shop||{}).map(function(k){return DON
   var cut=Date.now()-18*36e5;return order.map(function(id){return m[id]}).filter(function(x){return !x.del&&(!x.got||x.got>cut)})}
 function shopKnown(id){return Object.keys(DONE.shop||{}).some(function(k){var e=DONE.shop[k];return e&&e.id===id})}
 function shopSeed(items){(items||[]).forEach(function(it){var id=it.id||('b:'+String(it.text||it).toLowerCase());if(!shopKnown(id))shopEv({a:'add',id:id,text:it.text||String(it)})})}
-function shopHTML(){var L=shopList(),open=L.filter(function(x){return !x.got}).length;
-  return '<div class="shop" id="shopbox"><h3 class="comehead">Shopping list'+(open?' ('+open+')':'')+'</h3>'+(L.length?L.map(function(x){return '<label class="si'+(x.got?' got':'')+'"><input type="checkbox" '+(x.got?'checked ':'')+'onchange="shopTog(\''+esc(x.id)+'\',this.checked)"><span>'+esc(x.text)+'</span><button type="button" aria-label="Remove '+esc(x.text)+'" onclick="event.preventDefault();shopDel(\''+esc(x.id)+'\')">×</button></label>'}).join(''):'<p class="empty">Nothing on the list. Add things here as you think of them.</p>')+
+function bdShop(){var bd=(S.brief&&S.brief.brain_dump)||{},tod={};(bd.today||[]).forEach(function(x){tod[x.id]=1});return (bd.shopping||[]).filter(function(x){return !tod[x.id]})}
+function shopHTML(){var L=shopList(),B=bdShop(),open=L.filter(function(x){return !x.got}).length+B.filter(function(x){return !bdOn(x)}).length;
+  return '<div class="shop" id="shopbox"><h3 class="comehead">Shopping list'+(open?' ('+open+')':'')+'</h3>'+B.map(function(x){var on=bdOn(x);return '<label class="si'+(on?' got':'')+'" id="bds-'+esc(x.id)+'"><input type="checkbox" '+(on?'checked ':'')+'onchange="bdTog(\''+esc(x.id)+'\',this.checked)"><span>'+esc(x.title)+'<small class="sib">Brain Dump'+(x.due?' · '+esc(x.due):'')+'</small></span></label>'}).join('')+(L.length?L.map(function(x){return '<label class="si'+(x.got?' got':'')+'"><input type="checkbox" '+(x.got?'checked ':'')+'onchange="shopTog(\''+esc(x.id)+'\',this.checked)"><span>'+esc(x.text)+'</span><button type="button" aria-label="Remove '+esc(x.text)+'" onclick="event.preventDefault();shopDel(\''+esc(x.id)+'\')">×</button></label>'}).join(''):(B.length?'':'<p class="empty">Nothing on the list. Add things here as you think of them.</p>'))+
   '<div class="sadd"><input id="shopin" placeholder="Add something to buy" enterkeyhint="done" onkeydown="if(event.key===\'Enter\'){event.preventDefault();shopAdd()}"><button type="button" class="btn ghost" onclick="shopAdd()">Add</button></div></div>'}
 function shopRefresh(){var b=$('shopbox');if(b)b.outerHTML=shopHTML()}
 function shopAdd(){var i=$('shopin'),v=(i&&i.value||'').trim();if(!v)return;shopEv({a:'add',id:'u'+Date.now().toString(36),text:v.slice(0,80)});shopRefresh();var n=$('shopin');if(n)n.focus()}
