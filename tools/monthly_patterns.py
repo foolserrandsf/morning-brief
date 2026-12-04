@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Month-after-month patterns for the Fool's card ("What the numbers connect" → Month after month).
+
+  python3 tools/monthly_patterns.py DAILY.json YESTERDAY
+     DAILY.json = the Sales sheet's Daily tab as returned by get_values (range Daily!A1:G1000)
+Prints JSON: {"months": [...per-month table...], "mix": {...category share by month...}, "findings": [{title, detail}]}.
+Findings are computed facts only; put 2–3 of them in fe_yesterday.connections with "kind": "month".
+Only full months are compared (the current month is shown as month-to-date vs the same days last year).
+"""
+import datetime as dt, json, os, sys, collections
+sys.path.insert(0, os.path.dirname(__file__))
+import publish as P
+import sales_mix as SM
+
+M = lambda d: d[:7]
+mon = lambda ym: dt.date(int(ym[:4]), int(ym[5:]), 1).strftime('%b %Y')
+mon_s = lambda ym: dt.date(int(ym[:4]), int(ym[5:]), 1).strftime('%b')
+num = lambda s: float(str(s).replace('$', '').replace(',', '') or 0)
+
+
+def daily(path):
+    v = json.load(open(path))['values']
+    h = v[0]
+    out = []
+    for r in v[1:]:
+        r = dict(zip(h, r + [''] * (len(h) - len(r))))
+        if not r.get('Date'):
+            continue
+        out.append({'date': r['Date'], 'guests': int(num(r['Guests'])), 'net': num(r['Net sales']), 'tips': num(r['Tips']), 'dow': r['Day']})
+    return out
+
+
+def main(path, yday):
+    D = [d for d in daily(path) if d['date'] <= yday]
+    by = collections.defaultdict(lambda: {'net': 0, 'guests': 0, 'tips': 0, 'days': 0, 'dow': collections.Counter(), 'dow_days': collections.Counter()})
+    for d in D:
+        m = by[M(d['date'])]
+        m['net'] += d['net']; m['guests'] += d['guests']; m['tips'] += d['tips']; m['days'] += 1
+        m['dow'][d['dow']] += d['net']; m['dow_days'][d['dow']] += 1
+    cur = M(yday)
+    full = sorted(k for k in by if k < cur)
+    months = []
+    for k in full + [cur]:
+        m = by[k]
+        ly = f'{int(k[:4]) - 1}{k[4:]}'
+        row = {'month': k, 'net': round(m['net'], 2), 'guests': m['guests'], 'avg_check': round(m['net'] / m['guests'], 2) if m['guests'] else None,
+               'open_days': m['days'], 'per_day': round(m['net'] / m['days'], 2) if m['days'] else None, 'partial': k == cur}
+        if k == cur:  # same days last year
+            last_day = int(yday[8:])
+            lyd = [d for d in D if M(d['date']) == ly and int(d['date'][8:]) <= last_day]
+            if lyd:
+                row['ly_same_days'] = round(sum(d['net'] for d in lyd), 2)
+        elif ly in by:
+            row['ly_net'] = round(by[ly]['net'], 2)
+            row['yoy_pct'] = round((m['net'] / by[ly]['net'] - 1) * 100, 1)
+            row['ly_avg_check'] = round(by[ly]['net'] / by[ly]['guests'], 2) if by[ly]['guests'] else None
+        months.append(row)
+
+    # category mix by month (2026, from data/mix.enc: monthly blocks + daily files)
+    mix = SM.load()
+    keys = collections.defaultdict(list)
+    for b in mix.get('_blocks', {}).values():
+        if not any(i[1].startswith('_g:') for i in b['items']):
+            keys[b['from'][:7]].append('_b:' + b['from'] + '..' + b['to'])
+    for d in mix:
+        if not d.startswith('_') and d <= yday:
+            keys[d[:7]].append(d)
+    share = {}
+    items = {}
+    for k in sorted(keys):
+        tot, groups = SM.summarize(keys[k], mix)
+        share[k] = {g['name']: g['pct'] for g in groups}
+        items[k] = {i['name']: i['pct'] for g in groups if g['name'] == 'Wine by the glass' for i in g['items']}
+
+    F = []
+    fm = [r for r in months if not r['partial']]
+    last = fm[-1] if fm else None
+    # 1. last full month vs same month last year, and the streak
+    yo = [r for r in fm if 'yoy_pct' in r]
+    if yo:
+        streak = 0
+        for r in reversed(yo):
+            if r['yoy_pct'] > 0: streak += 1
+            else: break
+        r = yo[-1]
+        F.append({'title': f"{mon_s(r['month'])} vs last {mon_s(r['month'])}",
+                  'detail': f"{mon(r['month'])} made ${r['net']:,.0f}, {'+' if r['yoy_pct']>=0 else '−'}{abs(r['yoy_pct'])}% vs ${r['ly_net']:,.0f} in {mon(str(int(r['month'][:4])-1)+r['month'][4:])}. "
+                            + (f"That makes {streak} months in a row ahead of last year." if streak >= 2 else "It breaks a run of months ahead of last year." if r['yoy_pct'] <= 0 else '')})
+    # 2. average check trend across 2026
+    yr = [r for r in fm if r['month'][:4] == (last or {}).get('month', '0000')[:4] and r['avg_check']]
+    if len(yr) >= 3:
+        hi = max(yr, key=lambda r: r['avg_check']); lo = min(yr, key=lambda r: r['avg_check'])
+        F.append({'title': 'Average check, month by month',
+                  'detail': f"Highest in {mon_s(hi['month'])} (${hi['avg_check']:.2f}), lowest in {mon_s(lo['month'])} (${lo['avg_check']:.2f}). "
+                            f"{mon_s(last['month'])} averaged ${last['avg_check']:.2f}" + (f" vs ${last['ly_avg_check']:.2f} a year earlier." if last.get('ly_avg_check') else '.')})
+    # 3. best and slowest months by sales per open day this year
+    if len(yr) >= 3:
+        b = max(yr, key=lambda r: r['per_day']); s = min(yr, key=lambda r: r['per_day'])
+        F.append({'title': 'Busiest and slowest months',
+                  'detail': f"Per open day, {mon_s(b['month'])} was busiest (${b['per_day']:,.0f} a day) and {mon_s(s['month'])} slowest (${s['per_day']:,.0f})."})
+    # 4. mix shifts: glass, bottles, to-go, beer — first full month vs last full month with item data
+    fmk = [k for k in sorted(share) if k < cur]
+    if len(fmk) >= 3:
+        a, z = fmk[0], fmk[-1]
+        for g in ('Bottles at the bar', 'To-go bottles', 'Beer and cider', 'Wine by the glass'):
+            sa, sz = share[a].get(g), share[z].get(g)
+            if sa is None or sz is None:
+                continue
+            series = [share[k].get(g, 0) for k in fmk]
+            hk = fmk[series.index(max(series))]
+            F.append({'title': f'{g}, month by month',
+                      'detail': f"{sz}% of sales in {mon_s(z)}, {'up' if sz>sa else 'down' if sz<sa else 'level'} from {sa}% in {mon_s(a)}. Peak: {mon_s(hk)} at {max(series)}%."})
+        # last full month vs the month before: biggest mix moves (in percentage points)
+        if len(fmk) >= 2:
+            p, z2 = fmk[-2], fmk[-1]
+            mv = sorted(((share[z2].get(g, 0) - share[p].get(g, 0), g) for g in ('Wine by the glass', 'Bottles at the bar', 'To-go bottles', 'Beer and cider', 'Food', 'Non-alcoholic')), key=lambda x: -abs(x[0]))[:3]
+            F.append({'title': f'What shifted from {mon_s(p)} to {mon_s(z2)}',
+                      'detail': ' '.join(f"{g}: {share[p].get(g,0)}% to {share[z2].get(g,0)}% of sales." for d, g in mv if abs(d) >= 0.5)})
+    # guests vs average check: where last month's change came from
+    if last and last.get('ly_net'):
+        ly = by[f"{int(last['month'][:4]) - 1}{last['month'][4:]}"]
+        gp = round((last['guests'] / ly['guests'] - 1) * 100, 1)
+        F.append({'title': 'More guests or bigger checks?',
+                  'detail': f"{mon_s(last['month'])} had {last['guests']:,} guests, {'+' if gp>=0 else '−'}{abs(gp)}% vs {ly['guests']:,} a year earlier. The average check went from ${last['ly_avg_check']:.2f} to ${last['avg_check']:.2f}."})
+    print(json.dumps({'months': months, 'mix': share, 'findings': F}, ensure_ascii=False, indent=1))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], sys.argv[2])

@@ -114,3 +114,9 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
   - analysis ("What's behind it") explains the trend tiles; don't repeat yesterday's total or the vs-last-week number.
   - ideas are actions; don't restate a connection's numbers in an idea (refer to it in a few words instead).
   - happy-hour profit rows are named "<wine>, happy hour" (the app folds them into the wine's own row).
+
+## Month after month (Denise, Dec 4: "I also want to see trends and patterns month after month in What the numbers connect")
+- Every brief: read the Sales sheet's Daily tab (get_values Daily!A1:G1000, saved to a file) and run `python3 tools/monthly_patterns.py <file> <yesterday>`.
+- Put its "months" list (last 13 entries, keys month, net, guests, avg_check, yoy_pct, partial) in fe_yesterday.monthly; the app draws the month-by-month chart from it.
+- From its "findings", write 2–4 connections with "kind": "month": the clearest month-over-month and year-over-year patterns (sales vs last year and the streak, guests vs average check, how the mix moved, seasonal highs and lows). Plain titles under 8 words; details as short sentences with the exact numbers from the script. Refresh them when a month closes or a pattern changes; never invent numbers.
+- Don't call out single glass buttons by name as trends (a button like "Tempranillo" pours different wines over the year).

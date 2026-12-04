@@ -166,7 +166,20 @@ details.more>summary::-webkit-details-marker{display:none}
 details.more>summary::after{content:'+';font:700 20px/1 var(--sans);color:var(--soft)}
 details.more[open]>summary::after{content:'−'}
 details.more>.in{padding:2px 16px 14px;font-size:16px;line-height:1.55}
-.sl{display:block;margin:0 0 8px}.sl:last-child{margin-bottom:0}
+.sl{display:block;margin:0 0 10px;color:#4A5266;font-size:15.5px;line-height:1.5}.sl:last-child{margin-bottom:0}
+.sl.lead{color:var(--ink);font-weight:600;font-size:16.5px;line-height:1.4;margin-bottom:8px}
+.sl b.n{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.sl.lead b.n{font-weight:800}
+.sl b.n.up{color:#1F7445}.sl b.n.dn{color:#B23A2F}
+.stats .sl,.stats .sl.lead{color:var(--soft);font-size:14px;font-weight:400;line-height:1.5;margin-bottom:6px}.stats .sl b.n{color:var(--soft);font-weight:600}
+.conn>span{padding-left:12px;border-left:3px solid var(--line);margin-top:8px}
+.conn .sl b.n,.insight .sl b.n{display:inline;font-size:inherit;margin:0}
+.mbars{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;align-items:end;height:150px;margin:10px 0 2px}
+.mb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.mb i{display:block;width:72%;background:var(--teal);border-radius:4px 4px 0 0;opacity:.85}
+.mb .mv{font:600 9px/1.1 var(--sans);letter-spacing:-.3px;color:var(--soft);margin-bottom:3px;white-space:nowrap}
+.mb .ml{font:600 11px/1.2 var(--sans);color:var(--ink);margin-top:4px}
+.mb .my{font:700 9px/1.2 var(--sans);letter-spacing:-.3px;min-height:12px;white-space:nowrap}.mb .my.up{color:#1F7445}.mb .my.dn{color:#B23A2F}
+.insight .pts li .sl.lead{font-size:16px}
 .ph{padding:10px 0;border-bottom:1px solid var(--line)}.ph:last-of-type{border-bottom:0}.ph b{display:block;font-size:16px;margin-bottom:3px}.ph span{display:block;font-size:15px;line-height:1.45}.ph span.src{color:var(--soft);font-size:14px;margin-top:3px}
 .ppl.g .p>span:first-child{white-space:nowrap;flex:none}.ppl.g .p small{line-height:1.35}
 .pts li+li{margin-top:12px}
@@ -329,7 +342,7 @@ details.past summary{font-weight:600;cursor:pointer}
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
-var APP_BUILD='20261204103044';
+var APP_BUILD='20261204103951';
 var START='2026-10-09';            // day 0 — recall quizzes run every other day from here
 var S={brief:null,state:null,key:null,i:0,mode:'flow',cards:[],quick:false};
 var $=function(id){return document.getElementById(id)};
@@ -712,7 +725,12 @@ function labelsIn(text){var n=' '+lnorm(text)+' ',out=[];LBLS.forEach(function(e
 function TH(text,photo,cls){var l=labelFor(text,photo);return l?'<button type="button" class="th'+(cls?' '+cls:'')+'" data-full="'+esc(l.f)+'" aria-label="See the label"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>':''}
 document.addEventListener('click',function(e){var th=e.target.closest&&e.target.closest('.th[data-full]');if(!th)return;e.preventDefault();e.stopPropagation();
   var o=document.createElement('div');o.className='lbox';o.innerHTML='<img src="'+th.getAttribute('data-full')+'" alt="Label">';o.onclick=function(){o.remove()};document.body.appendChild(o)},true);
-function SL(t){t=String(t==null?'':t).trim();if(!t)return '';var out=[],buf='',parts=t.split(/(?<=[.!?])\s+(?=[A-Z0-9$"'(“‘])/);parts.forEach(function(x){if(buf&&/(?:^|\s)[A-Z]\.$/.test(buf)){buf+=' '+x;return}if(buf)out.push(buf);buf=x});if(buf)out.push(buf);return out.map(function(x){return '<span class="sl">'+esc(x)+'</span>'}).join('')}
+function HLN(h){return h.replace(/([+−–-]\s?)?\$[\d,]+(?:\.\d{1,2})?k?|([+−–-]\s?)?\d[\d,]*(?:\.\d+)?%|\b\d[\d,]*(?:\.\d+)?\s(?:glasses|glass|guests|checks|visits|bottles|pours|nights|regulars|cans|days)\b/g,function(m,s1,s2,off,str){var sg=(s1||s2||'').trim(),after=str.slice(off+m.length,off+m.length+14),cls='n';
+  if(/%/.test(m)){if(sg==='+'||/^\s*(above|ahead|more|up|higher)\b/.test(after))cls+=' up';else if(sg&&sg!=='+'||/^\s*(down|below|behind|less|lower|fewer)\b/.test(after))cls+=' dn'}
+  return '<b class="'+cls+'">'+m+'</b>'})}
+function SL(t,mode){t=String(t==null?'':t).trim();if(!t)return '';var out=[],buf='',parts=t.split(/(?<=[.!?])\s+(?=[A-Z0-9$"'(“‘])/);parts.forEach(function(x){if(buf&&/(?:^|\s)[A-Z]\.$/.test(buf)){buf+=' '+x;return}if(buf)out.push(buf);buf=x});if(buf)out.push(buf);
+  if(mode==='act'&&out.length>1)out.unshift(out.pop());
+  return out.map(function(x,k){return '<span class="sl'+(k===0&&mode!=='plain'&&out.length>1?' lead':'')+'">'+HLN(esc(x))+'</span>'}).join('')}
 function more(label,html){return html?'<details class="more"><summary>'+esc(label)+'</summary><div class="in">'+html+'</div></details>':''}
 function paras(a){return (a||[]).map(function(p){return '<p>'+esc(p)+'</p>'}).join('')}
 function money(n){return '$'+Math.round(+n||0).toLocaleString('en-US')}
@@ -894,7 +912,10 @@ function buildCards(){
     }
     var NOBILL=/\b(bills?|invoices?|supplier|past[- ]due|overdue|expenses?|fixed costs?|melio|late fee|owe[ds]? (?:to )?(?:farm wine|skurnik|vendors?))\b/i;
     if(y&&y.connections)y.connections=y.connections.filter(function(c){return !NOBILL.test((c.title||'')+' '+(c.detail||''))});
-    if(y&&y.connections&&y.connections.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+y.connections.map(function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+SL(c.detail)+'</span></details>'}).join('')+(y.connections_basis?more('Where these come from','<p class="stats">'+SL(y.connections_basis)+'</p>'):'')+'</div>';
+    var CN=function(c){return '<details class="conn"><summary><b>'+esc(c.title)+'</b></summary><span>'+SL(c.detail,'plain')+'</span></details>'},cnD=((y&&y.connections)||[]).filter(function(c){return c.kind!=='month'}),cnM=((y&&y.connections)||[]).filter(function(c){return c.kind==='month'});
+    var MB=(function(){var ms=((y&&y.monthly)||[]).filter(function(m){return !m.partial}).slice(-12);if(ms.length<3)return '';var mx=Math.max.apply(null,ms.map(function(m){return m.net}));
+      return '<div class="mbars">'+ms.map(function(m){var d=new Date(m.month+'-15T12:00:00'),yo=m.yoy_pct;return '<div class="mb"><span class="mv">$'+Math.round(m.net/1000)+'k</span><i style="height:calc((100% - 46px) * '+Math.max(.05,m.net/mx).toFixed(3)+')"></i><span class="ml">'+d.toLocaleDateString('en-US',{month:'short'})+'</span>'+(yo!=null?'<span class="my '+(yo>=0?'up':'dn')+'">'+(yo>=0?'+':'−')+Math.abs(Math.round(yo))+'%</span>':'<span class="my"></span>')+'</div>'}).join('')+'</div><p class="stats" style="margin-top:4px">Net sales each month; the % is the change from the same month last year.</p>'})();
+    if(cnD.length||cnM.length)h+='<div class="fes"><h3>What the numbers connect</h3>'+cnD.map(CN).join('')+((cnM.length||MB)?'<div class="fel" style="margin-top:18px">Month after month</div>'+MB+cnM.map(CN).join(''):'')+(y.connections_basis?more('Where these come from','<p class="stats">'+SL(y.connections_basis)+'</p>'):'')+'</div>';
     if(!IDEAS.length&&u&&u.insight)IDEAS=[u.insight];
     IDEAS=IDEAS.filter(function(x){return !NOBILL.test(typeof x==='string'?x:((x||{}).text||''))});
     if(u&&u.net!=null){
@@ -919,7 +940,7 @@ function buildCards(){
         ((sp.due_soon||[]).length?'<div class="alert"><b>Due soon:</b> '+sp.due_soon.map(function(x){return esc(x.vendor)+' '+money(x.amount)+' ('+esc(x.due)+')'}).join(', ')+'</div>':'')+(sp.note?'<p class="stats">'+esc(sp.note)+'</p>':''));
       h+='</div>';
     }
-    if(IDEAS.length)h+='<div class="fes fedr">'+DRW('Ideas for this week',IDEAS.length+' idea'+(IDEAS.length>1?'s':''),'<div class="insight" style="margin-top:0">'+'<ul class="pts" style="--dot:var(--teal)">'+IDEAS.map(function(x){var o=typeof x==='string'?{text:x}:(x||{}),ls=labelsIn(o.text||'');return '<li>'+(ls.length?'<span class="thstrip">'+ls.map(function(l){return '<button type="button" class="th sm" data-full="'+esc(l.f)+'"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>'}).join('')+'</span>':'')+SL(o.text||'')+ideaNotes(o)+'</li>'}).join('')+'</ul>'+'</div>')+'</div>';
+    if(IDEAS.length)h+='<div class="fes fedr">'+DRW('Ideas for this week',IDEAS.length+' idea'+(IDEAS.length>1?'s':''),'<div class="insight" style="margin-top:0">'+'<ul class="pts" style="--dot:var(--teal)">'+IDEAS.map(function(x){var o=typeof x==='string'?{text:x}:(x||{}),ls=labelsIn(o.text||'');return '<li>'+(ls.length?'<span class="thstrip">'+ls.map(function(l){return '<button type="button" class="th sm" data-full="'+esc(l.f)+'"><img src="'+esc(l.t)+'" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>'}).join('')+'</span>':'')+SL(o.text||'','act')+ideaNotes(o)+'</li>'}).join('')+'</ul>'+'</div>')+'</div>';
     cards.push({id:'fe',title:'Fool\'s Errand yesterday',sub:wdn+' '+shortDate(ydate).replace(/^\w+,\s*/,''),color:'var(--teal)',tint:'#E0F6F3',min:1,must:1,body:h});
   }
   /* 4 · football */
