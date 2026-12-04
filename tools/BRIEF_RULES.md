@@ -80,3 +80,19 @@ Outcome:
   2. `python3 tools/sales_mix.py add <file> <yesterday YYYY-MM-DD>` (stores it in data/mix.enc; commit that file with the brief).
   3. `python3 tools/sales_mix.py build <yesterday>` prints {"sales_mix": {...}}: put that object in fe_yesterday.sales_mix unchanged.
   If a day's product mix is missing, add it as soon as it turns up (any earlier day can be added later the same way).
+
+## Brain Dump card (Dec 4)
+Brain Dump is Denise's life organizer (tasks, reminders, ideas), a Claude artifact: https://claude.ai/artifact/GX75AehV9829t3HiVWjNG8, slug 7dad2288-d7d0-4351-ac0a-a2932660aa81, documents in collection "ideas". Every brief gets a "brain_dump" section (shape in SCHEMA.md) so she sees her day's to-dos here and can check them off.
+1. Load the tools with ToolSearch: mcp__claude-artifacts__db_query, mcp__claude-artifacts__db_get, mcp__claude-artifacts__db_write. If they can't be loaded, leave brain_dump out and add one line to inbox_note: "Couldn't reach Brain Dump this morning."
+2. Sync her check-offs first. `publish.py progress` now prints "brain_dump_checks": [{id, done, t}] (taps she made on this card). For each: db_get "ideas/<id>"; skip it if missing, or if its updatedAt is later than t (ms), or if its done already equals done. Otherwise db_write op "update" with ifVersion = its version and data {"done": done, "doneAt": t if done else null}. One write at a time.
+3. Read everything: db_query collection "ideas", limit 1000. Older items may lack fields: type missing → "task" if todo is true, else "idea"; area missing → map category (Bar/Beer & Wine → Fool's Errand, Home & Riley → Home, others → Other). Only type "task" and "reminder" are to-dos. An item's day = plan, or due if plan is empty.
+4. Build brain_dump (dates in her local time zone):
+   - today: to-dos whose day is today (open first, then ones done today), sorted by time, then priority high → low.
+   - slide: open to-dos whose day is before today (oldest first). Facts only, no guilt.
+   - week: the next 6 days, each {day: "Sat Dec 5", events: [calendar event titles that day, short], tasks: [open to-do titles that day]}.
+   - no_day: count of open to-dos with no day.
+   - streak: consecutive days, ending today or yesterday, with at least one doneAt. week_done: to-dos done since Monday 00:00.
+   - note: ONE short, specific, encouraging line about the day's shape (e.g. "Light day. Knock out the dresser stand before Mom & Pops land Tuesday."). Only facts from Brain Dump and her calendar.
+   - Each item: {id, title, icon (area emoji: Fool's Errand 🍺, Home 🏠, Errands 🛒, Personal 💛, Family & Friends 👨‍👩‍👧, Money & Admin 💵, Travel ✈️, Learning 📚, Fun 🎉, Other 🗂️), area, time ("3:00 PM" or ""), due ("Due today" / "Due Mon" or "" — only when due is set), mins, next (the item's first move, or ""), priority, done}.
+5. focus.one_thing: if a high-priority Brain Dump to-do is due today or tomorrow, make it the one thing unless something in her email is clearly more urgent.
+6. Never create, delete or edit Brain Dump items beyond step 2. Never copy anything private from Brain Dump into a phone notification.

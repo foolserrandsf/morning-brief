@@ -87,3 +87,12 @@ CATCH-UP LESSONS (Denise, 2026-10-29: "Each brief should bring back one missed l
 - `python3 tools/publish.py backlog <sync file> <today>` lists, per track (kanji, bottle, wset, stocks, crypto, filipino, football), the missed lesson dates, oldest first.
 - `publish.py progress` prints a "catch_up" plan and remembers her answers for this run; `publish.py brief` then swaps automatically (set MB_NO_CATCHUP=1 to skip, e.g. when re-publishing an old brief). `python3 tools/publish.py catchup <brief.json> <sync file>` does the same by hand: it swaps each track that has a backlog to its OLDEST missed lesson, copied verbatim from data/lessons.enc (every new lesson as first published) and marked `"catch_up": "<original date>"`, `"catch_up_left": <how many more after it>`. The app shows a "Catching up" note on that card and matches quiz answers to the original ids.
 - publish.py keeps a catch-up's quiz items on their original date, doesn't log it as newly taught and doesn't move the counters. Only tracks with no backlog get a new lesson.
+
+
+## brain_dump (top level, every day — see BRIEF_RULES.md "Brain Dump card")
+"brain_dump": {"link": "https://claude.ai/artifact/GX75AehV9829t3HiVWjNG8", "note": "one short encouraging line about today's shape", "streak": 3, "week_done": 5,
+ "today": [{"id": "Brain Dump doc id", "title": "", "icon": "🏠", "area": "Home", "time": "3:00 PM or ''", "due": "Due today / Due Mon or ''", "mins": 45, "next": "first move or ''", "priority": "high|normal|low", "done": false}],
+ "slide": [same item shape — open to-dos from earlier days],
+ "week": [{"day": "Sat Dec 5", "events": ["Friendsmas"], "tasks": ["Set up Christmas decor"]}] (the next 6 days),
+ "no_day": 2}
+The app shows a "Brain Dump" card right after Today: today's to-dos with checkboxes, "Let slide" and "The rest of your week" drawers, and an Open Brain Dump button. Taps are saved as DONE.bd events (`publish.py progress` → brain_dump_checks; `publish.py bdchecks <sync file>` for the hourly task) and copied into Brain Dump.

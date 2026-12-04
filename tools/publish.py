@@ -416,9 +416,27 @@ def cmd_progress(path):
         'one_thing': {d: last_focus(v) for d, v in sorted((k, v) for k, v in prog.get('DONE', {}).items() if k[:1].isdigit())[-3:]},
         'phone_tz': phone_tz(prog),
         'shopping': shopping(prog),
+        'brain_dump_checks': bd_checks(prog),
         'catch_up': catch_up_plan(set(P)),
     }, ensure_ascii=False, indent=1))
     json.dump({'t': datetime.datetime.now().timestamp(), 'ids': sorted(P)}, open(ANSWERED_CACHE, 'w'))
+
+
+def bd_checks(prog):
+    """Brain Dump check-offs she made in this app (DONE['bd'] events): the latest event per task id,
+    as [{id, done, t (ms)}]. Copy each into the Brain Dump app only if it's newer than that item's updatedAt there."""
+    last = {}
+    for v in prog.get('DONE', {}).get('bd', {}).values():
+        if isinstance(v, dict) and v.get('k') == 'bd' and v.get('id') and v.get('t', 0) >= last.get(v['id'], {}).get('t', 0):
+            last[v['id']] = v
+    return [{'id': i, 'done': e.get('a') == 'done', 't': e.get('t', 0)} for i, e in sorted(last.items(), key=lambda x: x[1].get('t', 0))]
+
+
+def cmd_bdchecks(path):
+    """Print the Brain Dump check-offs from her synced progress blob (see bd_checks)."""
+    j = json.loads(open(path).read().strip())
+    prog = json.loads(AESGCM(key()).decrypt(base64.b64decode(j['n']), base64.b64decode(j['c']), None))
+    print(json.dumps(bd_checks(prog), ensure_ascii=False, indent=1))
 
 
 def shopping(prog):
@@ -564,7 +582,7 @@ if __name__ == '__main__':
         sys.exit(__doc__)
     {'state': lambda: cmd_state(), 'check': lambda: cmd_check(),
      'brief': lambda: cmd_brief(a[1]), 'recs': lambda: cmd_recs(a[1]),
-     'progress': lambda: cmd_progress(a[1]), 'asks': lambda: cmd_asks(a[1]), 'reply': lambda: cmd_reply(a[1]), 'birthdays': lambda: cmd_birthdays(a[1]), 'phrasebook': lambda: cmd_phrasebook_backfill(),
+     'progress': lambda: cmd_progress(a[1]), 'asks': lambda: cmd_asks(a[1]), 'bdchecks': lambda: cmd_bdchecks(a[1]), 'reply': lambda: cmd_reply(a[1]), 'birthdays': lambda: cmd_birthdays(a[1]), 'phrasebook': lambda: cmd_phrasebook_backfill(),
      'prompt': lambda: cmd_prompt(), 'prompt-set': lambda: cmd_prompt(a[1]),
      'pings': lambda: cmd_pings(a[1], a[2:]),
      'backlog': lambda: cmd_backlog(a[1], a[2]), 'catchup': lambda: cmd_catchup(a[1], a[2], a[3].split(',') if len(a) > 3 else None)}[a[0]]()
