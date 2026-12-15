@@ -41,12 +41,16 @@ def vapid_key():
 def encrypt(p256dh, auth, data, salt=None, as_key=None):
     """aes128gcm Web Push payload for one subscription."""
     ua_pub = ub64u(p256dh); auth_secret = ub64u(auth)
+    as_key_given = as_key is not None
     as_key = as_key or ec.generate_private_key(ec.SECP256R1())
     as_pub = raw_pub(as_key.public_key())
     ecdh = as_key.exchange(ec.ECDH(), ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), ua_pub))
     prk_key = hmac256(auth_secret, ecdh)
     ikm = hmac256(prk_key, b'WebPush: info\x00' + ua_pub + as_pub + b'\x01')
-    salt = salt or os.urandom(16)
+    # the base64 body must not start with "+": Google Sheets reads that as a formula (#ERROR!),
+    # and the sheet's sender then crashes on that row and every later notification is stuck
+    while not salt or (not as_key_given and base64.b64encode(salt)[:1] == b'+'):
+        salt = os.urandom(16)
     prk = hmac256(salt, ikm)
     cek = hmac256(prk, b'Content-Encoding: aes128gcm\x00\x01')[:16]
     nonce = hmac256(prk, b'Content-Encoding: nonce\x00\x01')[:12]
