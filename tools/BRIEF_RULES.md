@@ -143,3 +143,11 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - They are NOT tasks. Never list their steps as to-dos and never count them in today/week/streak numbers.
 - On that day (and the day before), show one line instead, e.g. "Tuesday plans A/B/C are in Brain Dump → Plans."
 - Once Denise picks one, only the chosen plan stays (Claude deletes the others).
+
+## Her calendar beats the Staff schedule tab (Denise, Dec 25: "Follow my calendar")
+- When her calendar shows she's away (a trip, e.g. Hawaii through Jan 7) or someone covering her shift, she is NOT working that day, even if the Staff schedule tab still lists her. Leave those shifts out of calendar, coming, focus and brain_dump.week, and plan around her calendar.
+- Don't add a "Needs you" item about the Staff schedule tab being out of date (no "ask John to update the tab" items).
+
+## No more "Bottle Master facts the sources dispute" items (Denise, Dec 25: "Stop doing these")
+- Keep the ACCURACY rule's first half: keep the Bottle Master's wording and leave disputed details out of the brief.
+- But never add a "Needs you" (inbox) item listing disputed bottle facts. Don't flag them anywhere else either.
