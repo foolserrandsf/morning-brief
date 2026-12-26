@@ -151,3 +151,8 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 ## No more "Bottle Master facts the sources dispute" items (Denise, Dec 25: "Stop doing these")
 - Keep the ACCURACY rule's first half: keep the Bottle Master's wording and leave disputed details out of the brief.
 - But never add a "Needs you" (inbox) item listing disputed bottle facts. Don't flag them anywhere else either.
+
+## Coverage changes go into the Sales sheet (Denise, Dec 26: "Always do that")
+- Whenever a shift change is known (a cover on her calendar, a swap she mentions, a closed day, someone off), update the "Staff schedule" tab rows for those dates right away: Opener, Closer(s), Source, Notes.
+- If the day has already happened, also fix "Tips by shift" column I (Bartender(s)) and the "Tips by person" rows (bartender, role type: non-John opener = $200 opener pay, closer gets the day's tips) so Tip balances are right.
+- Tip breakdowns in the brief must use the person who actually worked, never the default schedule.
