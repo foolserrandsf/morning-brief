@@ -156,3 +156,8 @@ Denise bartends at Fool's Errand: usually she opens Saturday (2–8:30 PM) and c
 - Whenever a shift change is known (a cover on her calendar, a swap she mentions, a closed day, someone off), update the "Staff schedule" tab rows for those dates right away: Opener, Closer(s), Source, Notes.
 - If the day has already happened, also fix "Tips by shift" column I (Bartender(s)) and the "Tips by person" rows (bartender, role type: non-John opener = $200 opener pay, closer gets the day's tips) so Tip balances are right.
 - Tip breakdowns in the brief must use the person who actually worked, never the default schedule.
+
+## 2027 sales goal (Denise, Jan 1 2027: yes to +10%)
+- The 2027 goal is 2026's net sales plus 10% ($1,453,000), month by month each 2026 month plus 10% (Jan $106,500, Feb $118,200, Mar $141,000, Apr $124,700, May $139,800, Jun $112,300, Jul $129,500, Aug $131,300, Sep $119,200, Oct $131,400, Nov $103,300, Dec $95,800).
+- monthly_patterns.py adds goal_for, goal_year, goal_growth_pct, goal_to_date and goal_pct to its ytd object; copy the whole ytd object into fe_yesterday.ytd. The app shows the goal tile under "2027 so far".
+- In the Fool's analysis, say in one line whether the month is ahead of or behind its goal pace when it's meaningful. The 2026 review page is https://claude.ai/artifact/Ki9xrzJt8fWLWjMxrrEvaN.

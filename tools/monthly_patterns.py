@@ -7,6 +7,7 @@ Prints JSON: {"ytd": {net, ly_net, pct, through} (→ fe_yesterday.ytd), "months
 Findings are computed facts only; put 2–3 of them in fe_yesterday.connections with "kind": "month".
 Only full months are compared (the current month is shown as month-to-date vs the same days last year).
 """
+GOALS = {'2027': 0.10}  # sales growth goal per year, vs the year before
 import datetime as dt, json, os, sys, collections
 sys.path.insert(0, os.path.dirname(__file__))
 import publish as P
@@ -175,7 +176,18 @@ def main(path, yday):
     ytd = {'net': round(sum(d['net'] for d in yd), 2), 'through': yday, 'guests': sum(d['guests'] for d in yd)}
     if lyd:
         ytd['ly_net'] = round(sum(d['net'] for d in lyd), 2)
-        ytd['pct'] = round((ytd['net'] / ytd['ly_net'] - 1) * 100, 1)
+        if ytd['ly_net']:
+            ytd['pct'] = round((ytd['net'] / ytd['ly_net'] - 1) * 100, 1)
+    # Yearly goal (Denise, Jan 1 2027: "+10% over 2026"): goal = last year's same days x (1 + growth)
+    g = GOALS.get(yday[:4])
+    if g is not None:
+        ly_full = sum(d['net'] for d in D if d['date'][:4] == str(int(yday[:4]) - 1))
+        ytd['goal_for'] = yday[:4]
+        ytd['goal_growth_pct'] = round(g * 100)
+        ytd['goal_year'] = round(ly_full * (1 + g), -3)
+        if ytd.get('ly_net'):
+            ytd['goal_to_date'] = round(ytd['ly_net'] * (1 + g), 2)
+            ytd['goal_pct'] = round((ytd['net'] / ytd['goal_to_date'] - 1) * 100, 1)
     print(json.dumps({'ytd': ytd, 'months': months, 'mix': share, 'findings': F}, ensure_ascii=False, indent=1))
 
 
